@@ -8,6 +8,7 @@ from lum_geometry import NM, wires
 from lumerical_fdtd import metrics
 from plot_checks import band_samples
 from project_modes import inner, normalized
+from validate_fdtd import crossing_bounds, reflection_loss, select_points, summarize
 
 
 class PortChecks(unittest.TestCase):
@@ -60,6 +61,54 @@ class PortChecks(unittest.TestCase):
             self.assertAlmostEqual(m[key], val)
         with self.assertRaises(ValueError):
             metrics(channels, "TM")
+
+    def test_worst_pair(self):
+        wl = np.arange(1530, 1570, 5)
+        te = np.zeros(
+            len(wl),
+            dtype=[
+                ("lambda_nm", float),
+                ("pce", float),
+                ("il_db", float),
+                ("er_db", float),
+                ("reflected", float),
+            ],
+        )
+        te["lambda_nm"] = wl
+        te["pce"] = 0.999
+        te["il_db"] = 0.39
+        te["er_db"] = 30
+        tm = te.copy()
+        tm["pce"][0] = 0.995
+        te["il_db"][-1] = 0.40
+        check = summarize([te, tm])
+        self.assertTrue(check["il_ok"])
+        self.assertEqual((check["pce_input"], check["pce_nm"]), ("TM", 1530))
+        self.assertEqual((check["il_db_input"], check["il_db_nm"]), ("TE", 1565))
+        te["il_db"][-1] = 0.401
+        self.assertFalse(summarize([te, tm])["il_ok"])
+        with self.assertRaises(ValueError):
+            summarize([te])
+        with self.assertRaises(ValueError):
+            select_points(wl, [1531])
+        with self.assertRaises(ValueError):
+            select_points(np.append(wl, 1530), [1530])
+
+    def test_reflected_modes(self):
+        np.testing.assert_allclose(reflection_loss([0, 0.5]), [0, 10 * np.log10(2)])
+        for r in [-0.1, 1, np.nan]:
+            with self.assertRaises(ValueError):
+                reflection_loss(r)
+
+    def test_band_crossings(self):
+        wl = np.arange(1530, 1570, 5)
+        er = np.full((2, len(wl)), 25.0)
+        self.assertEqual(crossing_bounds(wl, er, 20, 1550), (None, None))
+        er[0, 2] = 15
+        er[1, 6] = 20
+        self.assertEqual(crossing_bounds(wl, er, 20, 1550), (1542.5, 1560))
+        er[1, 4] = 20
+        self.assertIsNone(crossing_bounds(wl, er, 20, 1550))
 
     def test_common_band(self):
         wl = np.arange(1530, 1580, 5)

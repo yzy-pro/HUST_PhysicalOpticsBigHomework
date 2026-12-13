@@ -60,3 +60,12 @@ check_box_nm = 4000
 sweep_step_nm = 6
 check_step_nm = 4
 shift_index = 2.5
+
+# 本项目复核，非文献条件。长度与监视面距离按 nm，比较时固定主监视面。
+[plan.validation]
+shortlist_nm = [18800, 18900]
+probe_offsets_nm = [300, 900, 1500]
+field_inset_nm = 150
+coarse_xy_nm = 15
+fine_xy_nm = 12
+dz_nm = 30

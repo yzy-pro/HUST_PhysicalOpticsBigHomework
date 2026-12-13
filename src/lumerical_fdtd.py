@@ -7,12 +7,13 @@ from pathlib import Path
 
 import numpy as np
 
-from lum_geometry import API, NM, ROOT, P, mesh, start, wires
+from lum_geometry import API, CONFIG, NM, ROOT, P, mesh, start, wires
 
 OUT = ROOT / "results/fdtd"
+V = CONFIG["plan"]["validation"]
 
 
-def build(a, pol, length, step, dz, control):
+def build(a, pol, length, step, dz, control, diagnostics=False):
     gap = P["vertical_slot_thickness_nm"]
     assert gap == P["horizontal_slot_thickness_nm"]
     cy = (P["wire_side_nm"] + gap / 2) * NM
@@ -52,8 +53,21 @@ def build(a, pol, length, step, dz, control):
         **port,
         mode_selection=f"fundamental {pol} mode",
     )
-    for location, sgn in [("inplane", -1), ("outplane", 1)]:
-        z = sgn * (length / 2 + 900) * NM
+    near, ref, far = V["probe_offsets_nm"]
+    inset = V["field_inset_nm"]
+    planes = {"inplane": -length / 2 - ref, "outplane": length / 2 + ref}
+    if diagnostics:
+        planes.update(near=length / 2 + near, far=length / 2 + far)
+        for label, z in [
+            ("entry", -length / 2 + inset),
+            ("mid", 0),
+            ("exit", length / 2 - inset),
+        ]:
+            a.addpower(name=label, monitor_type="2D Z-normal", z=z * NM, **port)
+            a.set("override global monitor settings", True)
+            a.set("frequency points", 1)
+    for location, offset in planes.items():
+        z = offset * NM
         a.addpower(name=location, monitor_type="2D Z-normal", z=z, **port)
         for basis in ["TE", "TM"]:
             a.addmodeexpansion(
@@ -69,9 +83,11 @@ def build(a, pol, length, step, dz, control):
 def run(a, args):
     length = args.length
     name = f"{'straight' if args.control else 'device'}_{length}_{args.pol}_d{args.step}_z{args.dz}"
+    if args.diagnostics:
+        name += "_diag"
     project = OUT / (name + ".fsp")
     if not args.read:
-        build(a, args.pol, length, args.step, args.dz, args.control)
+        build(a, args.pol, length, args.step, args.dz, args.control, args.diagnostics)
         a.save(str(project))
         engine = args.api.parents[1] / "bin/fdtd-engine.exe"
         print("Running", name, flush=True)
@@ -86,26 +102,70 @@ def run(a, args):
     status = int(a.getresult("FDTD", "status"))
     if status not in [1, 2]:
         raise RuntimeError(f"Failed solver status: {status}")
+    if args.reproject:
+        export_plane(a, args.pol, "outplane", name + "_spectral", status, spectral=True)
+        return
+    for output in ["outplane", "near", "far"] if args.diagnostics else ["outplane"]:
+        suffix = "" if output == "outplane" else "_" + output
+        export_plane(a, args.pol, output, name + suffix, status)
+    if args.diagnostics:
+        save_fields(a, name)
+
+
+def save_fields(a, name):
+    data = {}
+    for label in ["entry", "mid", "exit"]:
+        for key in ["x", "y", "z", "f", "Ex", "Ey"]:
+            data[f"{label}_{key}"] = np.asarray(a.getdata(label, key)).squeeze()
+    np.savez_compressed(OUT / (name + ".npz"), **data)
+
+
+def export_plane(a, pol, output, name, status, spectral=False):
     results = {}
     fractions = {}
-    for mon in ["inplaneTE", "inplaneTM", "outplaneTE", "outplaneTM"]:
+    for channel in ["inplaneTE", "inplaneTM", "outplaneTE", "outplaneTM"]:
+        mon = channel.replace("outplane", output)
         label = "TE polarization fraction"
-        fraction = a.getresult(mon, label)[label].item()
-        if (mon.endswith("TE") and not fraction > 0.9) or (
-            mon.endswith("TM") and not fraction < 0.1
+        if spectral:
+            # Recompute the expansion basis in memory; never save over the .fsp.
+            n = int(np.size(a.getdata("outplane", "f")))
+            a.setnamed(mon, "frequency points", n)
+            print(name, mon, n, "profiles", flush=True)
+        profile = a.getresult(mon, label)
+        fraction = np.asarray(profile[label]).ravel()
+        if (mon.endswith("TE") and not np.all(fraction > 0.9)) or (
+            mon.endswith("TM") and not np.all(fraction < 0.1)
         ):
             raise ValueError(f"Ambiguous port basis: {mon}: {fraction}")
-        fractions[mon + "_TE_fraction"] = fraction
         raw = a.getresult(mon, "expansion for field")
-        results[mon] = {
+        if spectral:
+            # Lumerical can report profiles in reverse spectral order.
+            idx = np.argsort(profile["lambda"].ravel())
+            np.testing.assert_allclose(
+                profile["lambda"].ravel()[idx], raw["lambda"].ravel(), rtol=1e-8, atol=0
+            )
+            neff = a.getresult(mon, "neff")
+            ni = np.argsort(neff["lambda"].ravel())
+            np.testing.assert_allclose(
+                neff["lambda"].ravel()[ni], raw["lambda"].ravel(), rtol=1e-8, atol=0
+            )
+            fractions[mon + "_neff"] = neff["neff"].real.ravel()[ni]
+            fractions[mon + "_TE_fraction"] = fraction[idx]
+        else:
+            fractions[mon + "_TE_fraction"] = np.full(
+                np.size(raw["lambda"]), fraction.item()
+            )
+        results[channel] = {
             k: raw[k].ravel() for k in ["lambda", "T_forward", "T_backward", "T_total"]
         }
-    rows = metrics(results, args.pol)
+    rows = metrics(results, pol)
     with (OUT / (name + ".csv")).open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=[*rows[0], *fractions, "status"])
         writer.writeheader()
-        for row in rows:
-            writer.writerow(dict(**row, **fractions, status=status))
+        for i, row in enumerate(rows):
+            writer.writerow(
+                dict(**row, **{k: v[i] for k, v in fractions.items()}, status=status)
+            )
             if abs(row["lambda_nm"] - P["wavelength_nm"]) < 0.01:
                 print(
                     name,
@@ -158,13 +218,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", type=Path, default=API)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument(
+        "--diagnostics",
+        action="store_true",
+        help="Add output planes at 300/1500 nm and three internal field snapshots",
+    )
     parser.add_argument("--control", action="store_true")
     parser.add_argument("--read", action="store_true")
+    parser.add_argument(
+        "--reproject",
+        action="store_true",
+        help="Postprocess existing standard planes with a mode basis for each DFT sample",
+    )
     parser.add_argument("--length", type=int, default=P["rotation_length_nm"])
     parser.add_argument("--pol", choices=["TE", "TM"], default="TE")
-    parser.add_argument("--step", type=int, default=15)
-    parser.add_argument("--dz", type=int, default=30)
+    parser.add_argument("--step", type=int, default=V["coarse_xy_nm"])
+    parser.add_argument("--dz", type=int, default=V["dz_nm"])
     args = parser.parse_args()
+    if args.diagnostics and (args.control or args.length <= 2 * V["field_inset_nm"]):
+        parser.error("Diagnostics require a rotation segment longer than two insets")
+    if args.reproject:
+        args.read = True
     if (
         args.length < 0
         or (not args.control and args.length == 0)
