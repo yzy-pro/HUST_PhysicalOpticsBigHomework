@@ -1,0 +1,54 @@
+# 统一用 nm；进入求解器时再转为 m。paper 是输入，targets 只用于事后对照。
+[paper]
+doi = "10.1364/AO.54.003805"
+# 3806–3808 页，图 1(b) 及图 4–5 正文。z 正向传播，y 从底向上。
+wavelength_nm = 1550
+n_si = 3.476
+n_sio2 = 1.444  # 上、下包层及两槽
+wire_side_nm = 180  # w1=w2=w3=h1=h2=h3；输入输出保留第 4 根
+horizontal_slot_thickness_nm = 50  # ts1，沿 y
+vertical_slot_thickness_nm = 50    # ts2，沿 x
+removed_corner = "upper_right"
+rotation_length_nm = 18900
+# 3806、3808 页：3D-FDTD 网格，不等于 MODE 的收敛结论。
+fdtd_mesh_xyz_nm = [4, 4, 20]
+boundary = "PML"
+
+[targets]
+# 摘要、图 4–7 及正文；ER、IL 顺序均为 TE->TM、TM->TE。
+er_db = [31.6, 31.9]
+il_db = [0.37, 0.37]
+er_threshold_db = 20.0
+common_band_nm = [1452, 1682]
+c_band_nm = [1530, 1565]
+c_band_il_upper_db = 0.38
+length_window_width_nm_approx = 2300
+# 图 4 对照点：同时改变两个槽厚，其他尺寸保持基准。
+short_slot_nm = 20
+short_slot_half_beat_nm = 7900
+
+# 以下均为项目拟定的取样点，并非论文原始数据或作者的求解器配置。
+[plan.mode]
+mesh_levels_nm = [6, 4, 2]
+fig3_h1_nm = [100, 120, 140, 160, 180, 200, 220, 240, 260]
+fig3_equal_slots_nm = [40, 60, 80]
+fig3b_ts1_nm = 40
+fig3b_ts2_nm = [40, 60, 80]
+fig4_wire_side_nm = [150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250]
+fig4_equal_slots_nm = [20, 30, 40, 50, 60, 70, 80]
+
+[plan.fdtd]
+fig5_lengths_nm = [16900, 17300, 17700, 18100, 18500, 18900, 19300, 19700, 20100, 20500, 20900]
+fig6_width_error_nm = [-15, -10, -5, 0, 5, 10, 15]
+fig6_top_shift_nm = [-20, -15, -10, -5, 0, 5, 10, 15, 20]
+fig7_band_nm = [1440, 1700]
+fig8_z_nm = [0, 9450, 18900]
+# 课程扩展：仅改变旋转区 h1，双槽 50 nm，固定 L，不是图 3 的原始曲线。
+angle_study_h1_nm = [160, 170, 175, 180, 185, 190, 200]
+
+[plan.optimization]
+# 在整个 C 波段取双输入方向最差 PCE 最大值；约束为项目自定。
+length_candidates_nm = [18600, 18700, 18800, 18900, 19000, 19100, 19200]
+coarse_wavelengths_nm = [1530, 1535, 1540, 1545, 1550, 1555, 1560, 1565]
+validation_step_nm = 1
+max_il_db = 0.40
