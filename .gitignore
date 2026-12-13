@@ -1,3 +1,13 @@
 .venv/
 __pycache__/
 /results/
+/report/*.aux
+/report/*.log
+/report/*.out
+/report/*.toc
+/report/*.blg
+/report/*.bbl
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.xdv
+/report/*.synctex.gz

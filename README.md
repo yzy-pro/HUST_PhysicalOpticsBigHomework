@@ -1,12 +1,12 @@
-# 集成偏振旋转器｜从双模干涉到二维本征模
+# 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
-**已完成：** 理论角度/长度扫描、四线与三线截面、二维杂化模式及 Wang 2015 图 3–4 的参数扫描。**尚未完成：** 三维器件传播、端口 PCE/ER/IL、带宽和独立长度优化。不能用下述二维结果代替这些测量。
+[LaTeX 阶段报告](report/main.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入粗网格试算及长度初筛。尚不能宣称达成论文带宽或完成插损约束下的优化。
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
 
 ## 1. 从项目根目录复算（PowerShell）
 
-实测 Windows、工作区 CPython 3.14.7、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2；图中文字使用 Microsoft YaHei，也支持 Noto Sans CJK SC、黑体或宋体。全部数值计算不需要 Lumerical。
+实测 Windows、工作区 CPython 3.14.7、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2；图中文字使用 Microsoft YaHei，也支持 Noto Sans CJK SC、黑体或宋体。本节中的独立计算不需要 Lumerical；第 5 节的商业求解器另需授权。
 
 ```powershell
 # 新机器首次使用才创建环境：uv venv --python 3.14 .venv
@@ -76,4 +76,56 @@ $py = '.\.venv\Scripts\python.exe'
 
 - 不带 `--solve` 仅验证隐藏 CAD 和脚本通信。带此参数时，MODE 求一个矩形波导的本征模；FDTD 用本地 `fdtd-engine.exe -t 1` 运行临时三维偶极子模型并读取非零时域信号。仅验证本机 CPU 路径，不验证 MPI、GPU 或实际旋转器模型。
 - 后续 `src/` 内的独立 Python 脚本应在导入 `lumapi` 前复用 `from probe_lumerical import prepare_license` 并调用 `prepare_license()`。已有进程变量优先；Windows 下缺失时依次从用户、机器环境只读加载。只在本次 Python 进程及其子进程生效，不影响父终端。安装位置不同时用 `--api` 指向对应版本的 `api/python` 目录。
-- 接下来用 MODE 交叉核对两个槽厚，再用直通四线控制组校准端口，最后验证三维双输入传播。许可自检成功不代表器件性能已复现。
+- 这台机器能使用本地 4 线程引擎；6 线程启动时返回额外 HPC 许可不足。下面默认用 4 线程串行执行两次激励，无需 MPI。
+
+## 5. MODE 验证与三维基准试算
+
+从项目根目录运行；省略 `--api` 时按本机 `v251` 安装路径查找。以 nm 传参，`lum_geometry.py` 统一转换为 m。结果仅在本机 `results/`，包括打开即有仿真数据的工程、引擎日志、CSV、场数组。改变旋转长度或网格会生成不同的 FDTD 文件名；同名重跑会覆盖，请先备份需要保留的试验。只想重新导出已有 `.fsp` 时，加 `--read`（仍需 CAD）。
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py src/lumerical_mode.py
+& $py src/project_modes.py
+& $py src/screen_length.py  # 仅自编 Yee，无需 MODE
+foreach ($pol in 'TE','TM') {
+    & $py src/lumerical_fdtd.py --pol $pol --control --length 0
+    & $py src/lumerical_fdtd.py --pol $pol --length 18900 --step 15 --dz 30
+}
+# 读已有 CSV 绘图，可按参数单独执行，不启动求解器
+& $py src/plot_checks.py mode projection phase fdtd
+```
+
+### 5.1 截面、投影角与长度初筛
+
+- [MODE 交叉验证](report/figures/mode-check.pdf)：2025 R1 全矢量 FDE，金属边界，3 μm 方窗，中心 480 nm 方形局部网格 6/4/2 nm，共 6 个 `.lms`，运行时保存后重新打开检查。`results/mode/slot50_dx2.lms` 的两折射率是 1.70455242、1.66359864，半拍长 18.92377 μm（+0.13%）；`slot20_dx2.lms` 对应 8.23377 μm（+4.22%）。两种算法对窄槽的结果一致，但未复现 7.9 μm；不能据此判定论文错误。
+- [MODE 双模投影估计](report/figures/mode-projection.pdf)：4 nm 网格，端口与三线段使用一致的 3.0 × 3.1 μm 窗，按横场功率内积归一化。按 TE 入射端重叠幅度比定义有效角，按两次投影与中间相移计算输出比。固定长度 18.9 μm，左上硅线高 160/180/200 nm 分别得到 28.48°/44.21°/61.52°，TE 转换估计 66.82%/99.92%/62.79%。七组数据在 `results/mode/projection.csv`。不等于场强比角，不含多次反射，不能据此估计器件插损。
+- [相位初筛](report/figures/phase-screen.pdf)：`results/yee/phase_screen.csv` 和 `phase_summary.csv`。对 1530–1565 nm 每隔 1 nm 重算本征值，固定理想轴角 45°，比较七个长度。6 nm 网格的优选为 18.8 μm，4 nm 网格回到 18.9 μm；效率差约 0.006 个百分点，先保留基准。该模型不能判断 IL 约束是否满足。
+
+### 5.2 三维 FDTD（粗网格，非收敛结果）
+
+[双输入光谱](report/figures/fdtd-pilot.pdf)。`results/fdtd/device_18900_TE_d15_z30.fsp` 和 `device_18900_TM_d15_z30.fsp` 以旋转区中点为 z 原点，界面在 ±9.45 μm；四线端口各延伸 2.4 μm 到计算窗边缘。光源在入口前 1.65 μm，输入、输出监视面各距相邻界面 0.9 μm。六面 PML，局部网格上限 15×15×30 nm，时间上限 650 fs，自动关断阈值 1e−6。`--control --length 0` 只保留 4.8 μm 四线直波导，测量面相距 1.8 μm，检查基底分离和短距离归一化，不校正长程传播损耗。
+
+- 采用脉冲激励，恒定材料折射率，1400–1700 nm 每 5 nm 输出一次。端口仅使用 1550 nm 的模式基底；用 TE 分量占比校验 TE > 90%、TM < 10%。`incident` 为入射方向基模的 `T_forward`，不扣反射。`target`、`residual`、`reflected`、`net_flux` 均除以 `incident`；`pce` 是目标模占输出两模功率之比。直通对照中的 `target` 表示串扰。`status=2` 表示达到自动关断条件。
+- 1550 nm 短直通 TE、TM 原模透射率分别为 99.9902%、99.9911%。完整器件两个方向均达到自动关断条件，以下是中心波长的粗网格结果：
+
+| 输入→目标 | 目标模/入射 | 两模 PCE | ER（论文）/dB | IL（论文）/dB | 输出净通量/入射 |
+|---|---:|---:|---:|---:|---:|
+| TE→TM | 88.73% | 99.807% | 27.13（31.6） | 0.511（0.37） | 93.39% |
+| TM→TE | 88.82% | 99.828% | 27.63（31.9） | 0.508（0.37） | 93.48% |
+
+共同 ER > 20 dB 的连续合格采样点为 1480–1655 nm，跨度 175 nm，并非精确交点；未复现论文 230 nm。C 波段所测 8 个波长上，双输入最低 PCE 为 99.740%，最高 IL 为 0.536 dB，未达到项目 0.40 dB 约束。下一步在 1550 nm 检查网格及监视面敏感性，改进宽带展开基底，再同网格复算 18.8 μm 与 18.9 μm。不能将相位初筛当成已完成的器件优化。
+
+## 6. 阶段报告与源码包
+
+报告只维护 LaTeX。Windows 需要宋体、黑体、华文中宋及 Times New Roman。正文和图表随仓库提供，不需要重新求解即可编译。本机未检测到 TeX Live，使用 Tectonic 0.17.0（含 BibTeX）编译；首次使用可能需要下载宏包。
+
+```powershell
+cd report
+& "$HOME/.local/bin/tectonic.exe" --keep-logs --keep-intermediates main.tex
+# 如已安装完整 TeX Live，也可用 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+cd ..
+# 仅打包已提交的仿真源码、配置、依赖和运行说明；不含 results/ 和报告图件
+git archive --format=zip -o results/rotator-source.zip HEAD src configs requirements.txt README.md
+```
+
+封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。

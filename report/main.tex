@@ -1,0 +1,45 @@
+% !TEX program = xelatex
+\documentclass[UTF8,a4paper,zihao=-4,fontset=windows,oneside]{ctexrep}
+\usepackage[margin=2.55cm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,caption,setspace}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\setmainfont{Times New Roman}
+\setCJKfamilyfont{body}[AutoFakeBold=2.2]{SimSun}
+\renewcommand{\CJKrmdefault}{body}
+\setCJKfamilyfont{heading}[AutoFakeBold=2.2]{SimHei}
+\setCJKfamilyfont{cover}[AutoFakeBold=2.2]{STZhongsong}
+\newcommand{\heading}{\CJKfamily{heading}\bfseries}
+\newcommand{\coverfont}{\CJKfamily{cover}}
+\ctexset{chapter={name={,},number=\arabic{chapter},format=\centering\heading\zihao{-2},beforeskip=0pt,afterskip=16pt},
+ section={format=\heading\zihao{4},beforeskip=12pt,afterskip=5pt},
+ subsection={format=\heading\zihao{-4}},contentsname={目\quad 录},bibname={参考文献}}
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\DeclareCaptionFont{cn}{\heading\zihao{-4}}
+\captionsetup{font=cn,labelsep=quad,skip=6pt}
+\captionsetup[table]{position=top}
+\AtBeginEnvironment{table}{\zihao{5}\centering}
+\graphicspath{{figures/}}
+\newcommand{\plotfig}[4][0.95]{\begin{figure}[!htb]\centering
+ \includegraphics[width=#1\linewidth]{#2}\caption{#3}\label{#4}\end{figure}}
+\newcommand{\um}{\,\mathrm{\mu m}}
+\newcommand{\nm}{\,\mathrm{nm}}
+\newcommand{\frontchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\setcounter{tocdepth}{2}
+\pagestyle{plain}
+\raggedbottom
+\onehalfspacing
+\begin{document}
+\input{sections/front}
+\pagenumbering{arabic}
+\input{sections/background}
+\input{sections/theory}
+\input{sections/design}
+\input{sections/propagation}
+\input{sections/conclusion}
+\clearpage
+\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,58 @@
+\chapter{结构设计与仿真}
+\section{文献基准与建模方法}
+按 Wang 等的图 1 和图 4 建模\cite{Wang2015CrossSlot}。以底层下表面为 $y=0$，竖槽中心为 $x=0$，底层两根硅线的横向范围分别为 $[-205,-25]$ 和 $[25,205]\nm$，高度范围为 $[0,180]\nm$；上层位于 $[230,410]\nm$。输入、输出端口各有四根硅线。右上硅线在 $0<z<L$ 的区域中断，形成三线旋转区，两端不加锥形过渡。
+\begin{table}[!htb]
+\caption{文献基准参数与本文采用的条件}\label{tab:geom}
+\begin{tabular}{lll}\toprule
+参数 & 数值 & 用途或假设\\\midrule
+硅线宽、高 & $180\nm$ & 基准截面为正方形\\
+横槽厚度、竖槽厚度 & $50\nm$、$50\nm$ & 两槽和包层均为二氧化硅\\
+硅、二氧化硅折射率 & 3.476、1.444 & 设计波长 $1550\nm$，扫描时保持不变\\
+三线段长度 & $18.9\um$ & 传播输入，非本征模求解条件\\\bottomrule
+\end{tabular}
+\end{table}
+\plotfig[0.91]{yee-sections}{端口与旋转区几何（左）及三线段杂化模（中、右）}{fig:modes}
+
+图\ref{fig:modes}的四幅场图均由自编程序求得，每一行的两分量按同一峰值归一化。槽内没有自由面电荷，法向电位移连续，低介电常数一侧的法向电场增强。这解释了为什么 $|E_x|$ 在竖槽附近、$|E_y|$ 在横槽附近出现强场。局部亮度不能直接换算为目标模式的输出功率。
+\clearpage
+\section{二维本征模复现与交叉验证}
+取 $k_0=2\pi/\lambda$，$\epsilon_r=n^2$。由无源区的旋度方程和 $\nabla\cdot(\epsilon_r\mathbf E)=0$ 消去纵向分量。记 $C=\partial_x E_y-\partial_y E_x$，得到横向本征方程
+\begin{equation}
+ n_{\rm eff}^2\mathbf E_t=\epsilon_r\mathbf E_t+\frac{1}{k_0^2}\left[\nabla_t\!\left(\frac{\nabla_t\cdot(\epsilon_r\mathbf E_t)}{\epsilon_r}\right)+\binom{-\partial_y C}{\partial_x C}\right].
+\end{equation}
+自编程序将横向电场放在交错网格上，硅线边缘与网格对齐，外层网格逐渐加宽。求解稀疏矩阵的两个导模本征对，按有效折射率降序排列。另在 Lumerical MODE 2025 R1 中用全矢量 FDE 独立求解。两者均采用边长 $3\um$ 的计算窗和金属外边界，MODE 在中心 $480\nm$ 方形区域内加密，采用共形网格。局部步长设定相同不代表材料界面离散相同。
+\begin{table}[!htb]
+\caption{局部步长 $2\nm$ 下的本征模与文献半拍长对比}\label{tab:check}
+\begin{tabular}{llrrrrr}\toprule
+双槽厚度 & 求解器 & $n_1$ & $n_2$ & $L_\pi$（$\mu$m）& 文献（$\mu$m）& 偏差\\\midrule
+50 nm & 自编 Yee & 1.704986 & 1.663910 & 18.867 & 18.9 & $-0.17\%$\\
+50 nm & MODE & 1.704552 & 1.663599 & 18.924 & 18.9 & $+0.13\%$\\
+20 nm & 自编 Yee & 1.864610 & 1.770449 & 8.231 & 7.9 & $+4.18\%$\\
+20 nm & MODE & 1.864504 & 1.770379 & 8.234 & 7.9 & $+4.22\%$\\\bottomrule
+\end{tabular}
+\end{table}
+\plotfig{mode-check}{两种算法随局部网格加密的变化，虚线为文献值}{fig:modecheck}
+
+如图\ref{fig:modecheck}，基准截面从 $4\nm$ 加密到 $2\nm$ 后，自编半拍长变化约 $0.17\%$，MODE 变化约 $0.009\%$。自编程序在 $4\nm$ 网格下将计算窗扩大到 $4\um$ 后，半拍长只改变约 $0.00004\um$。
+\clearpage
+\section{槽厚和硅线尺寸的影响}
+\plotfig{yee-half-beat}{双槽同步变化时的半拍长分布和两个对照点}{fig:map}
+
+图\ref{fig:map}来自 77 个截面，扫描边长 $150$ 至 $250\nm$、槽厚 $20$ 至 $80\nm$，两者步长均为 $10\nm$。分布图用 $6\nm$ 局部网格计算，表\ref{tab:check}为独立加密结果。固定边长 $180\nm$ 时，将双槽厚度从 $50\nm$ 减至 $20\nm$，MODE 给出的折射率差由 0.04095 增至 0.09412。由式\eqref{eq:beat}可知，同样的相对相位只需要原来约 $44\%$ 的长度。窄槽也意味着同样的线宽误差占槽厚的比例更大，因此不能只按器件最短选择基准。
+
+在窄槽对照点，两种细网格结果只相差约 $0.0033\um$，但都比文献长约 $0.33\um$。若要在 $1550\nm$ 得到 $7.9\um$，折射率差需约为 0.09810，比两次独立求得的值都大。两种算法的结果随加密相互靠近，而非同时向 $7.9\um$ 靠近。这使得单一求解器的实现错误不足以解释全部差异，但也不能排除共同的建模假设。原文没有给出这一点的两项本征值或完整的界面离散细节，故尚不能确定偏差来源。
+
+\section{结构不对称性与光轴角}
+改变左上硅线高度 $h_1$，固定其下边界及其余两根硅线。为量化横向场分布，本文将原文式（3）解释为先对两个分量分别作折射率加权的面积积分，再取强度比角：
+\begin{equation}\label{eq:angle}
+ I_q=\iint n(x,y)|E_q|^2\,\mathrm{d}x\mathrm{d}y,\quad q=x,y,\qquad
+ \theta_W=\operatorname{atan2}(I_x,I_y).
+\end{equation}
+\clearpage
+\plotfig{yee-angle}{左上硅线高度对高折射率分支强度比角的影响}{fig:axis}
+图\ref{fig:axis}共含五组独立扫描，每组九个高度，双槽 $40\nm$ 的曲线在两图共用。等槽时，各曲线在 $h_1=180\nm$ 处交于 $45^\circ$。固定横槽后，增大竖槽厚度会使等强点移向更小的 $h_1$。强度比角仅描述横向场分量，不包含相对符号。对双槽 $50\nm$、$h_1=160\nm$ 的截面，$6\nm$ 网格下算得 $\theta_W=70.63^\circ$，若先开方再取比则为 $59.33^\circ$。两种约定在等强点重合，在偏离等强点时却差别明显。
+
+\section{不同光轴旋转角下的偏振转换效率}
+\plotfig{theory-curves}{固定入射偏振时，理想光轴角及传播长度对 PCE 的影响}{fig:axiseta}
+图\ref{fig:axiseta}单独改变式\eqref{eq:beat}中的理想本征轴方位角 $\alpha$，保持 TE 入射和 $L_\pi=18.9\um$。当 $L=L_\pi$ 时，$15^\circ$、$30^\circ$、$45^\circ$ 分别给出 $25\%$、$75\%$ 和 $100\%$。若角度为 $30^\circ$，仅调整长度无法超过 $75\%$。这组数值是理论预测，不是将图\ref{fig:axis}的 $\theta_W$ 直接代入得到的器件效率。
+\clearpage

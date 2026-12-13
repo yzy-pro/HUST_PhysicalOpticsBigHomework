@@ -1,0 +1,37 @@
+\chapter{理论基础}
+\section{偏振态和波导本征轴}
+取光沿 $+z$ 传播，$x$ 水平向右、$y$ 竖直向上。对单色平面波，忽略公共相位后，横向复振幅可写成琼斯矢量
+\begin{equation}
+ \mathbf{e}=\begin{pmatrix} A_x \\ A_y e^{\mathrm{i}\delta}\end{pmatrix},\qquad A_x,A_y\geq 0 .
+\end{equation}
+当两分量同相或反相时，电场端点沿直线运动；等幅且相差 $\pm\pi/2$ 时对应圆偏振；更一般的情形为椭圆偏振。波导中的电场还随横截面位置变化，并有纵向分量。本文把端口中横向电场以 $E_x$ 为主的模式称为准 TE 模，以 $E_y$ 为主的模式称为准 TM 模，以下简写为 TE 和 TM。这里的正交性指端口模的功率正交，不要求任意位置两电场矢量相互垂直。
+
+在四线截面中，上下和左右镜面对称，端口可选取与坐标轴对应的正交基。去掉右上硅线后，上下两层的硅分布不同，左右对称性也被打破，原有 TE、TM 不再各自构成旋转区的本征态。等边、等槽时截面仍关于左下至右上的对角线对称，两个杂化模各含显著的 $E_x$ 和 $E_y$。这里的“光轴”指结构形成的本征偏振方向，材料本身仍按各向同性处理。
+
+\section{双模相位差与偏振转换}
+采用 $\exp[\mathrm{i}(\omega t-\beta z)]$ 约定。在无损、仅保留两个正交线偏振态的近似下，设第一轴与 TE 的夹角为 $\alpha$，则两轴在端口基下的坐标分别为 $\mathbf u_1=(\cos\alpha,\sin\alpha)^T$、$\mathbf u_2=(-\sin\alpha,\cos\alpha)^T$。单位 TE 输入可写为 $\cos\alpha\,\mathbf u_1-\sin\alpha\,\mathbf u_2$。令 $\beta_j=2\pi n_j/\lambda$，传播长度 $L$ 后投影到 TM 得
+\begin{equation}
+ a_{\rm TM}(L)=\sin\alpha\cos\alpha\left(e^{-\mathrm{i}\beta_1 L}-e^{-\mathrm{i}\beta_2 L}\right).
+\end{equation}
+取模平方，并定义累积相对相位为 $|\beta_1-\beta_2|L$，得到
+\begin{equation}\label{eq:beat}
+ L_\pi=\frac{\lambda}{2|n_1-n_2|},\qquad
+ \eta_{\rm ideal}=\sin^2(2\alpha)\sin^2\!\left(\frac{\pi L}{2L_\pi}\right).
+\end{equation}
+\clearpage
+式\eqref{eq:beat}中两个因子控制不同的条件。若入射偏振沿本征轴，只有一个模式被激发；即使传播很长也不会产生正交输出。若两模简并，二者之间没有相位积累，同样不能旋转。只有两轴等幅激发且相对相位为奇数倍 $\pi$ 时，原偏振分量才完全相消。交换输入与输出偏振可得到相同的理想效率。对于 $45^\circ$ 的轴角，半程处两轴相差 $\pi/2$，理想模型给出圆偏振，并非线偏振方向匀速转动。
+
+\section{功率归一化与带宽判据}
+设 $P_i$ 为输入参考面入射基模的前向功率；$P_t$、$P_s$ 分别为输出截面投影到目标偏振和原偏振的前向基模功率。TE 输入时目标为 TM，反之亦然。按文献的消光比（ER）定义\cite{Wang2015CrossSlot}，可将其与两模偏振转换效率（PCE）联系起来：
+\begin{equation}\label{eq:er}
+ {\rm ER}=10\log_{10}\frac{P_t}{P_s},\qquad
+ \eta=\frac{P_t}{P_t+P_s}=\frac{1}{1+10^{-{\rm ER}/10}}.
+\end{equation}
+插入损耗（IL）还取决于输出端收集多少功率。本文以两前向导模之和 $P_o=P_t+P_s$ 为主口径，另记录输出截面的净能流。取损耗为正的符号约定，则
+\begin{equation}\label{eq:il}
+ {\rm IL}=-10\log_{10}\frac{P_o}{P_i},\qquad
+ \frac{P_t}{P_i}=\eta\,10^{-{\rm IL}/10}.
+\end{equation}
+例如，文献 TE 输入的 $31.6\,\mathrm{dB}$ 消光比对应约 $99.93\%$ 的两模纯度；若将其 $0.37\,\mathrm{dB}$ 插损也按上述口径解释，送达输出端的两模总功率只有入射功率的 $91.83\%$。因此，纯度接近 $100\%$ 与存在明显的功率损失并不矛盾。
+
+本文把覆盖 $1550\nm$ 且两种输入均满足 $\mathrm{ER}>20\,\mathrm{dB}$ 的连续波长区间作为共同工作带，带宽为两端波长之差。阈值相当于 $\eta>100/101$。另在 $1530$ 至 $1565\nm$ 内检查最大插损；这一条件不自动延伸至整个工作带。
