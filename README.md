@@ -64,13 +64,16 @@ $$
 
 硅线和槽边界与网格对齐，各段单独均分，外层 SiO₂ 步长渐增至最多 60 nm。外壁用理想电导体（PEC）截断，而不是三维传播的 PML。计算角度前把边场插值至单元中心，用 $I_q=\iint n|E_q|^2\,dA$。主图采用 $\theta_W=\operatorname{atan2}(I_x,I_y)$，同时保存开方后的候选角。这是对论文式 (3) 的数值解释，非理想基底角或端口功率比。相邻截面相关性只用于模式辨认。
 
-## 4. 许可证与后续验证
+## 4. Lumerical 许可与求解器自检
 
-本机 Lumerical 2025 R1 build 3999：`lumapi` 可导入，但 MODE、FDTD 在 `appOpen` 阶段均报告无法连接 Ansys 许可服务器。没有变更许可设置。用户确认本机可正常启用许可后，可在工作区复查：
+本机 Lumerical 2025 R1 build 3999：Windows 安装级许可配置和机器环境变量有效，但启动 `lumapi` 的项目进程没有继承 `ANSYSLMD_LICENSE_FILE`。原环境下 MODE、FDTD 均在 `appOpen` 报连接失败；单独补 `ANSYSLIC_DIR` 未解决 FDTD 启动问题。只为当前进程恢复 `ANSYSLMD_LICENSE_FILE` 后，两款 CAD 和下述求解测试均通过。无需修改系统、重启许可服务或将许可地址写入仓库。
 
 ```powershell
-& $py src/probe_lumerical.py MODE
-& $py src/probe_lumerical.py FDTD
+$py = '.\.venv\Scripts\python.exe'
+& $py src/probe_lumerical.py MODE --solve
+& $py src/probe_lumerical.py FDTD --solve
 ```
 
-只检查隐藏 CAD 会话和脚本通信，不证明计算引擎已获许可。后续先用 MODE 独立交叉核对两个槽厚，再用直通四线控制组校准端口，最后验证三维双输入传播。未完成这些步骤前，不报告实算插损、消光比、工作带宽或优化收益。
+- 不带 `--solve` 仅验证隐藏 CAD 和脚本通信。带此参数时，MODE 求一个矩形波导的本征模；FDTD 用本地 `fdtd-engine.exe -t 1` 运行临时三维偶极子模型并读取非零时域信号。仅验证本机 CPU 路径，不验证 MPI、GPU 或实际旋转器模型。
+- 后续 `src/` 内的独立 Python 脚本应在导入 `lumapi` 前复用 `from probe_lumerical import prepare_license` 并调用 `prepare_license()`。已有进程变量优先；Windows 下缺失时依次从用户、机器环境只读加载。只在本次 Python 进程及其子进程生效，不影响父终端。安装位置不同时用 `--api` 指向对应版本的 `api/python` 目录。
+- 接下来用 MODE 交叉核对两个槽厚，再用直通四线控制组校准端口，最后验证三维双输入传播。许可自检成功不代表器件性能已复现。
