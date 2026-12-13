@@ -9,6 +9,7 @@ from matplotlib.patches import Rectangle
 
 from graphics import BLUE, CONFIG, INK, ORANGE, RESULTS, TEAL, export, plt
 from lum_geometry import API, NM, start, wires
+from lumerical_fdtd import transition_name
 from plot_checks import band_samples
 
 OUT = RESULTS / "fdtd"
@@ -38,8 +39,13 @@ def write_csv(stem, rows):
 
 
 def load(length, pol, xy=COARSE, suffix=""):
-    d = np.genfromtxt(
-        OUT / (name(length, pol, xy) + suffix + ".csv"), names=True, delimiter=","
+    return read_spectrum(OUT / (name(length, pol, xy) + suffix + ".csv"))
+
+
+def read_spectrum(path):
+    d = np.genfromtxt(path, names=True, delimiter=",")
+    np.testing.assert_allclose(
+        d["lambda_nm"], np.arange(1400, 1701, 5), atol=1e-6, rtol=0
     )
     if not np.all(d["status"] == 2):
         raise ValueError("Incomplete run: auto-shutoff not reached")
@@ -51,6 +57,9 @@ def load(length, pol, xy=COARSE, suffix=""):
         d["target"] + d["residual"], 10 ** (-d["il_db"] / 10), rtol=1e-8
     )
     np.testing.assert_allclose(d["pce"], 1 / (1 + 10 ** (-d["er_db"] / 10)), rtol=1e-8)
+    np.testing.assert_allclose(
+        d["target"], d["pce"] * (d["target"] + d["residual"]), rtol=1e-8
+    )
     return d
 
 
@@ -246,17 +255,20 @@ def fields(length, pol, xy):
         export(fig, f"fdtd-fields-{length}-{pol}-d{xy}")
 
 
-def audit_mesh(app):
+def audit_mesh(app, candidate=None):
     """Read solver grid, not nominal max step. The CAD files are never modified."""
     rows = []
     reference = {}
-    for length, xy, pols in [
-        (BASE, COARSE, POLS),
-        (SHORT, COARSE, POLS),
-        (BASE, FINE, ["TE"]),
-    ]:
-        for pol in pols:
-            stem = name(length, pol, xy)
+    cases = [(BASE, COARSE, 0), (SHORT, COARSE, 0), (BASE, FINE, 0)]
+    if candidate:
+        cases.append((candidate["total_nm"], COARSE, candidate["side_nm"]))
+    for length, xy, corner in cases:
+        for pol in POLS:
+            stem = (
+                transition_name(length, pol, xy, V["dz_nm"], corner)
+                if corner
+                else name(length, pol, xy)
+            )
             app.load(str(OUT / (stem + ".fsp")))
             if int(app.getresult("FDTD", "status")) != 2:
                 raise ValueError(f"{stem} did not auto-shut off")
@@ -277,53 +289,66 @@ def audit_mesh(app):
                 z = app.getnamed(wire, edge) / NM
                 np.testing.assert_allclose(z, position, atol=1e-5)
                 row[wire + "_grid_distance_nm"] = min(abs(t - z))
+            for end, sign, edge in [("in", -1, "z max"), ("out", 1, "z min")]:
+                key = f"shoulder_{end}_grid_distance_nm"
+                row[key] = None
+                if corner:
+                    z = app.getnamed("shoulder_" + end, edge) / NM
+                    expected = sign * (
+                        length / 2 - CONFIG["plan"]["transition"]["shoulder_nm"]
+                    )
+                    np.testing.assert_allclose(z, expected, atol=1e-5, rtol=0)
+                    row[key] = min(abs(t - z))
             for mon in ["inplane", "outplane", "near", "far", "entry", "mid", "exit"]:
                 row[mon + "_z_nm"] = (
                     app.getdata(mon, "z") / NM if app.getnamednumber(mon) else None
                 )
             print(row)
             rows.append(row)
-    write_csv("mesh_audit", rows)
+    write_csv("mesh_audit_steps" if candidate else "mesh_audit", rows)
 
 
 def mesh_check():
-    """One input only: isolate transverse discretization at the original length."""
-    rows = []
+    """Compare both inputs on the same two transverse grids and reference planes."""
+    rows, summary = [], []
     fig, (a, b) = plt.subplots(1, 2, figsize=(8.55, 3.6), layout="constrained")
     for xy, color, style in [(COARSE, BLUE, "-"), (FINE, ORANGE, "--")]:
-        d = load(BASE, "TE", xy)
-        wl = d["lambda_nm"]
-        idx = select_points(wl, OPT["coarse_wavelengths_nm"])
-        sample = center(d)
-        band = band_samples(
-            wl, [d["er_db"]], TARGET["er_threshold_db"], P["wavelength_nm"]
-        )
-        row = {
-            "xy_nm": xy,
-            "target": sample["target"],
-            "residual": sample["residual"],
-            "pce": sample["pce"],
-            "er_db": sample["er_db"],
-            "il_db": sample["il_db"],
-            "min_c_pce": min(d["pce"][idx]),
-            "max_c_il_db": max(d["il_db"][idx]),
-            "te_lo_nm": band[0] if band else None,
-            "te_hi_nm": band[1] if band else None,
-        }
-        rows.append(row)
-        print(row)
-        for ax, key in [(a, "er_db"), (b, "il_db")]:
-            ax.plot(wl, d[key], style, label=f"{xy} nm", color=color)
+        pair = [load(BASE, pol, xy) for pol in POLS]
+        wl = pair[0]["lambda_nm"]
+        stats = {"xy_nm": xy, **summarize(pair)}
+        summary.append(stats)
+        print(stats)
+        for pol, d in zip(POLS, pair, strict=True):
+            sample = center(d)
+            row = {
+                "xy_nm": xy,
+                "input": pol,
+                **{
+                    k: sample[k]
+                    for k in ["target", "residual", "pce", "er_db", "il_db"]
+                },
+            }
+            rows.append(row)
+            print(row)
+        for ax, key, extreme in [(a, "er_db", np.minimum), (b, "il_db", np.maximum)]:
+            ax.plot(
+                wl,
+                extreme(pair[0][key], pair[1][key]),
+                style,
+                label=f"{xy} nm",
+                color=color,
+            )
     a.axhline(TARGET["er_threshold_db"], color=INK, lw=1, ls=":")
     for ax, title, y in [
-        (a, "(a)  基准长度，TE 输入", "ER (dB)"),
-        (b, "(b)  基准长度，TE 输入", "IL (dB)"),
+        (a, "(a)  双输入中较低的消光比", "ER (dB)"),
+        (b, "(b)  双输入中较高的插入损耗", "IL (dB)"),
     ]:
         ax.set(title=title, ylabel=y, xlabel="波长 (nm)", xlim=(wl[0], wl[-1]))
         ax.grid()
         ax.axvspan(*TARGET["c_band_nm"], color=TEAL, alpha=0.10)
         ax.legend(loc="lower center" if ax == a else "upper right", ncol=2)
-    write_csv("te_xy_check", rows)
+    write_csv("xy_center", rows)
+    write_csv("xy_comparison", summary)
     export(fig, "fdtd-grid")
 
 
@@ -381,6 +406,28 @@ def power_budget():
     export(fig, "fdtd-power")
 
 
+def check_reprojection(d, ref, p):
+    np.testing.assert_allclose(d["lambda_nm"], ref["lambda_nm"])
+    np.testing.assert_allclose(
+        d["incident"] * d["net_flux"],
+        ref["incident"] * ref["net_flux"],
+        atol=1e-7,
+    )
+    for key in ["target", "residual", "il_db", "er_db"]:
+        np.testing.assert_allclose(
+            center(d)[key], center(ref)[key], rtol=1e-5, atol=1e-7
+        )
+    if np.ptp(d["inplaneTE_neff"]) < 1e-3:
+        raise ValueError("Expected dispersive mode indices")
+    print(
+        p,
+        "max spectral shift in ER",
+        max(abs(d["er_db"] - ref["er_db"])),
+        "IL",
+        max(abs(d["il_db"] - ref["il_db"])),
+    )
+
+
 def basis_check():
     stats = []
     fig, (a, b) = plt.subplots(1, 2, figsize=(8.55, 3.7), layout="constrained")
@@ -393,21 +440,7 @@ def basis_check():
         if suffix:
             for d, p in zip(pair, POLS, strict=True):
                 ref = load(BASE, p)
-                np.testing.assert_allclose(d["lambda_nm"], ref["lambda_nm"])
-                np.testing.assert_allclose(
-                    d["incident"] * d["net_flux"],
-                    ref["incident"] * ref["net_flux"],
-                    atol=1e-7,
-                )
-                if np.ptp(d["inplaneTE_neff"]) < 1e-3:
-                    raise ValueError("Expected dispersive mode indices")
-                print(
-                    p,
-                    "max spectral shift in ER",
-                    max(abs(d["er_db"] - ref["er_db"])),
-                    "IL",
-                    max(abs(d["il_db"] - ref["il_db"])),
-                )
+                check_reprojection(d, ref, p)
         stats.append({"basis": suffix or "fixed", **summarize(pair)})
         print(stats[-1])
         a.plot(
@@ -454,5 +487,8 @@ if __name__ == "__main__":
             fields(SHORT, "TE", COARSE)
         elif task == "fine":
             mesh_check()
-            write_csv("planes_fine", probes(BASE, "TE", FINE))
-            fields(BASE, "TE", FINE)
+            write_csv(
+                "planes_fine", [row for pol in POLS for row in probes(BASE, pol, FINE)]
+            )
+            for pol in POLS:
+                fields(BASE, pol, FINE)

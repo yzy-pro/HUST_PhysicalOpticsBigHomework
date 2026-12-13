@@ -45,7 +45,7 @@ def extract(a):
     return np.array(indices), np.array(fractions), fields, grid, area
 
 
-def study(a, step):
+def setup_fde(a, step):
     gap = P["vertical_slot_thickness_nm"]
     cy = (P["wire_side_nm"] + gap / 2) * NM
     for w in wires(gap):
@@ -65,6 +65,11 @@ def study(a, step):
     a.select("FDE")
     a.setanalysis("wavelength", P["wavelength_nm"] * NM)
     a.setanalysis("number of trial modes", 2)
+
+
+def study(a, step):
+    setup_fde(a, step)
+    gap = P["vertical_slot_thickness_nm"]
     _, te, ports, grid, area = extract(a)
     if max(te) < 0.90 or min(te) > 0.10:
         raise ValueError(f"Ambiguous TE/TM: {te}")

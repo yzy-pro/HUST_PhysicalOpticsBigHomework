@@ -80,14 +80,44 @@ def build(a, pol, length, step, dz, control, diagnostics=False):
             a.setexpansion("field", location)
 
 
+def shoulders(length, corner):
+    """The length includes both steps; their inner x/y edges keep both slots fixed."""
+    t = CONFIG["plan"]["transition"]["shoulder_nm"]
+    side = P["wire_side_nm"]
+    gap = P["vertical_slot_thickness_nm"]
+    if length <= 2 * t or not 0 < corner < side:
+        raise ValueError("Invalid intermediate square or central length")
+    for sign, label in [(-1, "in"), (1, "out")]:
+        yield {
+            "name": "shoulder_" + label,
+            "index": P["n_si"],
+            "x": (gap + corner) / 2 * NM,
+            "y": (side + gap + corner / 2) * NM,
+            "x_span": corner * NM,
+            "y_span": corner * NM,
+            "z": sign * (length - t) / 2 * NM,
+            "z_span": t * NM,
+        }
+
+
+def transition_name(length, pol, step, dz, corner):
+    t = CONFIG["plan"]["transition"]["shoulder_nm"]
+    return f"device_{length}_{pol}_d{step}_z{dz}_a{corner}_t{t}"
+
+
 def run(a, args):
     length = args.length
     name = f"{'straight' if args.control else 'device'}_{length}_{args.pol}_d{args.step}_z{args.dz}"
+    if args.corner:
+        name = transition_name(length, args.pol, args.step, args.dz, args.corner)
     if args.diagnostics:
         name += "_diag"
     project = OUT / (name + ".fsp")
     if not args.read:
         build(a, args.pol, length, args.step, args.dz, args.control, args.diagnostics)
+        if args.corner:
+            for block in shoulders(length, args.corner):
+                a.addrect(**block)
         a.save(str(project))
         engine = args.api.parents[1] / "bin/fdtd-engine.exe"
         print("Running", name, flush=True)
@@ -99,6 +129,11 @@ def run(a, args):
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
     a.load(str(project))
+    if args.corner:
+        for block in shoulders(length, args.corner):
+            for key in ["x", "y", "z", "x_span", "y_span", "z_span"]:
+                value = a.getnamed(block["name"], key.replace("_", " "))
+                np.testing.assert_allclose(value, block[key], rtol=0, atol=1e-15)
     status = int(a.getresult("FDTD", "status"))
     if status not in [1, 2]:
         raise RuntimeError(f"Failed solver status: {status}")
@@ -223,6 +258,12 @@ def main():
         action="store_true",
         help="Add output planes at 300/1500 nm and three internal field snapshots",
     )
+    parser.add_argument(
+        "--corner",
+        type=int,
+        default=0,
+        help="Intermediate square side in nm, included in total --length; 0 for abrupt junction",
+    )
     parser.add_argument("--control", action="store_true")
     parser.add_argument("--read", action="store_true")
     parser.add_argument(
@@ -235,6 +276,8 @@ def main():
     parser.add_argument("--step", type=int, default=V["coarse_xy_nm"])
     parser.add_argument("--dz", type=int, default=V["dz_nm"])
     args = parser.parse_args()
+    if args.corner and (args.control or args.diagnostics):
+        parser.error("The step variant uses only the primary reference planes")
     if args.diagnostics and (args.control or args.length <= 2 * V["field_inset_nm"]):
         parser.error("Diagnostics require a rotation segment longer than two insets")
     if args.reproject:

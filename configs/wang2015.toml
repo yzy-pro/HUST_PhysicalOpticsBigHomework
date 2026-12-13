@@ -69,3 +69,10 @@ field_inset_nm = 150
 coarse_xy_nm = 15
 fine_xy_nm = 12
 dz_nm = 30
+
+# 本项目的对称单台阶方案；每个过渡段占用 1.5 μm，中央三线段独立调长。
+[plan.transition]
+corner_sides_nm = [60, 90, 120, 135, 150, 165]
+shoulder_nm = 1500
+core_step_nm = 100
+mode_steps_nm = [4, 6]
