@@ -12,6 +12,7 @@ from lumerical_fdtd import shoulders, transition_name
 from screen_transition import BASE, CORES, NM, OPT, PLAN, SIDES, P, T, compare, screen
 from validate_fdtd import (
     COARSE,
+    FINE,
     OUT,
     POLS,
     TARGET,
@@ -21,6 +22,7 @@ from validate_fdtd import (
     check_reprojection,
     load,
     read_spectrum,
+    select_points,
     summarize,
     write_csv,
 )
@@ -145,14 +147,90 @@ def sweep(rows, chosen):
     export(fig, "step-screen")
 
 
+def step_spectrum(chosen, pol, xy, suffix=""):
+    name = transition_name(chosen["total_nm"], pol, xy, V["dz_nm"], chosen["side_nm"])
+    return read_spectrum(OUT / (name + suffix + ".csv"))
+
+
+def grid_check(chosen):
+    """Separate pairwise differences at each input/wavelength from worst-case statistics."""
+    stats, centers, differences = [], [], []
+    fig, axes = plt.subplots(1, 2, figsize=(8.65, 3.7), layout="constrained")
+    wl = OPT["coarse_wavelengths_nm"]
+    for xy, color in [(COARSE, BLUE), (FINE, ORANGE)]:
+        base = [load(BASE, p, xy) for p in POLS]
+        step = [step_spectrum(chosen, p, xy) for p in POLS]
+        for length, side, pair in [
+            (BASE, 0, base),
+            (chosen["total_nm"], chosen["side_nm"], step),
+        ]:
+            case = {"xy_nm": xy, "length_nm": length, "side_nm": side}
+            stats.append({**case, **summarize(pair)})
+            for pol, d in zip(POLS, pair, strict=True):
+                sample = center(d)
+                centers.append(
+                    {
+                        **case,
+                        "input": pol,
+                        **{
+                            k: sample[k]
+                            for k in (
+                                "target",
+                                "residual",
+                                "reflected",
+                                "pce",
+                                "er_db",
+                                "il_db",
+                            )
+                        },
+                    }
+                )
+        for pol, ref, test, style in zip(POLS, base, step, ("o-", "s--"), strict=True):
+            np.testing.assert_allclose(
+                ref["lambda_nm"], test["lambda_nm"], rtol=0, atol=1e-6
+            )
+            idx = select_points(ref["lambda_nm"], wl)
+            gain = 100 * (test["pce"][idx] - ref["pce"][idx])
+            saving = ref["il_db"][idx] - test["il_db"][idx]
+            for w, g, v in zip(wl, gain, saving, strict=True):
+                differences.append(
+                    {
+                        "xy_nm": xy,
+                        "input": pol,
+                        "lambda_nm": w,
+                        "pce_gain_pp": g,
+                        "il_reduction_db": v,
+                    }
+                )
+            for ax, values in zip(axes, (gain, saving), strict=True):
+                ax.plot(
+                    wl,
+                    values,
+                    style,
+                    color=color,
+                    ms=4,
+                    mfc="white" if pol == "TM" else color,
+                    label=f"{xy} nm，{pol}",
+                )
+    write_csv("step_grid", stats)
+    write_csv("step_grid_center", centers)
+    write_csv("step_grid_gain", differences)
+    axes[0].axhline(0, color=INK, lw=1, ls=":")
+    for ax, title, label in zip(
+        axes,
+        ["(a)  转换效率之差：台阶减基准", "(b)  插损减少量：基准减台阶"],
+        ["PCE 变化（百分点）", "IL 减少量 (dB)"],
+        strict=True,
+    ):
+        ax.set(title=title, xlabel="波长 (nm)", ylabel=label, xticks=wl)
+        ax.grid()
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=4)
+    export(fig, "step-grid")
+
+
 def validate(chosen, spectral=False):
     length, width = chosen["total_nm"], chosen["side_nm"]
-    pair = [
-        read_spectrum(
-            OUT / (transition_name(length, p, COARSE, V["dz_nm"], width) + ".csv")
-        )
-        for p in POLS
-    ]
+    pair = [step_spectrum(chosen, p, COARSE) for p in POLS]
     fig, (a, b) = plt.subplots(1, 2, figsize=(8.65, 3.65), layout="constrained")
     stats = []
     basis_rows = []
@@ -174,13 +252,7 @@ def validate(chosen, spectral=False):
             projected = []
             for pol, ref in zip(POLS, duo, strict=True):
                 if step:
-                    spec = read_spectrum(
-                        OUT
-                        / (
-                            transition_name(length, pol, COARSE, V["dz_nm"], width)
-                            + "_spectral.csv"
-                        )
-                    )
+                    spec = step_spectrum(chosen, pol, COARSE, "_spectral")
                 else:
                     spec = load(BASE, pol, suffix="_spectral")
                 check_reprojection(spec, ref, pol)
@@ -243,6 +315,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fdtd", action="store_true")
     parser.add_argument(
+        "--fine",
+        action="store_true",
+        help="Compare fixed-basis spectra on both transverse grids",
+    )
+    parser.add_argument(
         "--spectral",
         action="store_true",
         help="Also compare the per-wavelength reprojected FDTD data",
@@ -259,6 +336,8 @@ if __name__ == "__main__":
     sweep(rows, chosen)
     if args.fdtd or args.spectral:
         validate(chosen, args.spectral)
+    if args.fine:
+        grid_check(chosen)
     if args.mesh:
         with start("FDTD", args.api) as app:
-            audit_mesh(app, chosen)
+            audit_mesh(app, chosen, fine=args.fine)

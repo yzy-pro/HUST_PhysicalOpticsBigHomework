@@ -76,3 +76,11 @@ corner_sides_nm = [60, 90, 120, 135, 150, 165]
 shoulder_nm = 1500
 core_step_nm = 100
 mode_steps_nm = [4, 6]
+
+# 固定选型后，独立计算两端同向偏差与中央段长度偏差；不再调参。
+[plan.tolerance]
+side_nm = 135
+core_nm = 16700
+side_offsets_nm = [-15, -10, -5, 0, 5, 10, 15]
+core_offsets_nm = [-300, -200, -100, 0, 100, 200, 300]
+strict_pce = 0.999

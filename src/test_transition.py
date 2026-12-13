@@ -6,6 +6,7 @@ import numpy as np
 
 from lumerical_fdtd import shoulders
 from screen_transition import BASE, NM, P, T, combine, metrics, phase, select, transfer
+from transition_tolerance import DA, DL, STEPS, WL, aggregate, assess
 
 
 class TransitionChecks(unittest.TestCase):
@@ -73,3 +74,42 @@ class TransitionChecks(unittest.TestCase):
         for invalid in [matrix * 2, np.zeros_like(matrix)]:
             with self.assertRaises(ValueError):
                 metrics(invalid)
+
+    def test_thresholds(self):
+        self.assertEqual(assess(100 / 101, 0.40), (False, False))
+        self.assertEqual(assess(0.99899, 0.40), (True, False))
+        self.assertEqual(assess(0.999, 0.40), (True, True))
+        self.assertEqual(assess(1.0, 0.40001), (False, False))
+
+    def test_tolerance_pairs(self):
+        data = [
+            {
+                "da_nm": a,
+                "dl_nm": l,
+                "step_nm": h,
+                "lambda_nm": w,
+                "pol": p,
+                "pce": 1.0,
+                "il_db": 0.2,
+            }
+            for h in STEPS
+            for w in WL
+            for p in ("TE", "TM")
+            for a in DA
+            for l in DL
+        ]
+        data[0]["pce"] = 0.992
+        data[-len(DA) * len(DL)]["il_db"] = 0.38
+        rows = aggregate(data)
+        self.assertEqual(len(rows), len(DA) * len(DL))
+        r = rows[0]
+        self.assertEqual(
+            (r["pce"], r["pce_pol"], r["pce_step_nm"]), (0.992, "TE", STEPS[0])
+        )
+        self.assertEqual(
+            (r["il_db"], r["il_db_pol"], r["il_db_lambda_nm"]), (0.38, "TM", WL[-1])
+        )
+        self.assertEqual((r["pass_basic"], r["pass_strict"]), (True, False))
+        for incomplete in [data[:-1], data + [data[0]], data[1:] + [data[-1]]]:
+            with self.assertRaises(ValueError):
+                aggregate(incomplete)

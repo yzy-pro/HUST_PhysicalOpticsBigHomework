@@ -66,8 +66,8 @@ def solve(app, step, wavelengths=WL, sizes=SIDES):
         app.switchtolayout()
 
 
-def cache(app, step):
-    records = list(solve(app, step))
+def cache(app, step, sizes=SIDES, stem="steps"):
+    records = list(solve(app, step, sizes=sizes))
     columns = dict(
         zip(
             ["wl", "width", "core_n", "n", "a", "b"],
@@ -75,7 +75,7 @@ def cache(app, step):
             strict=True,
         )
     )
-    np.savez_compressed(OUT / f"steps_d{step}.npz", **columns)
+    np.savez_compressed(OUT / f"{stem}_d{step}.npz", **columns)
 
 
 def phase(n, length, wl):

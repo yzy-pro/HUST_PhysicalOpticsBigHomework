@@ -1,9 +1,8 @@
 """Cross-check Wang 2015 inputs and derived targets; not an EM simulation."""
 
 import math
-from pathlib import Path
 import tomllib
-
+from pathlib import Path
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "wang2015.toml"
 

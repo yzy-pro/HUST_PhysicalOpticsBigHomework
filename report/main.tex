@@ -1,7 +1,7 @@
 % !TEX program = xelatex
 \documentclass[UTF8,a4paper,zihao=-4,fontset=windows,oneside]{ctexrep}
 \usepackage[margin=2.55cm]{geometry}
-\usepackage{amsmath,booktabs,graphicx,caption,setspace}
+\usepackage{amsmath,booktabs,graphicx,caption,setspace,etoolbox}
 \DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
 \setmainfont{Times New Roman}
 \setCJKfamilyfont{body}[AutoFakeBold=2.2]{SimSun}
@@ -19,7 +19,10 @@
 \DeclareCaptionFont{cn}{\heading\zihao{-4}}
 \captionsetup{font=cn,labelsep=quad,skip=6pt}
 \captionsetup[table]{position=top}
-\AtBeginEnvironment{table}{\zihao{5}\centering}
+% Set table text after LaTeX resets the font and alignment inside the float.
+\makeatletter
+\AtBeginEnvironment{table}{\appto\@floatboxreset{\zihao{5}\centering}}
+\makeatother
 \graphicspath{{figures/}}
 \newcommand{\plotfig}[4][0.95]{\begin{figure}[!htb]\centering
  \includegraphics[width=#1\linewidth]{#2}\caption{#3}\label{#4}\end{figure}}

@@ -1,6 +1,6 @@
 # 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
-[LaTeX 阶段报告](report/main.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在同一粗网格上对照突变与单台阶两种结构，台阶方案通过 C 波段八点双输入插损检查；未证明全带达标或网格收敛。
+[LaTeX 阶段报告](report/main.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
 
@@ -170,9 +170,31 @@ foreach ($pol in 'TE','TM') {
 - `--corner` 默认 0，表示原突变结构。台阶工程用独立后缀 `_a135_t1500`，读回时核对两段实际尺寸与位置，比较时用同一 15×15×30 nm 局部上限、固定 1550 nm 模式及相同的端口功率定义。`results/fdtd/step_comparison.csv` 为两种结构的双输入汇总，`mesh_audit_steps.csv` 为 8 个工程的实际网格记录。
 
 - 独立的 4 nm MODE 检查 `steps_dense_d4.csv` 覆盖 1530–1565 nm 共 36 点。入选方案在该网格上的最低 PCE 为 99.9599%，最大估计 IL 为 0.2613 dB，与 4 nm 网格的八点估计一致。这不是三维全带验证。
-- [三维 FDTD 对照](report/figures/step-fdtd.pdf)：固定端口模场，C 波段八个波长双输入的最低 PCE 由 99.7402% 升至 99.8399%，最大 IL 由 0.5356 降至 0.2233 dB。共同达标采样范围从 1480–1655 变为 1470–1670 nm，插值带宽从 179.6 增至 200.9 nm。台阶方案还未做 12 nm 双输入复核，不能与 12 nm 突变基准直接排名。
+- [三维 FDTD 对照](report/figures/step-fdtd.pdf)：固定端口模场，C 波段八个波长双输入的最低 PCE 由 99.7402% 升至 99.8399%，最大 IL 由 0.5356 降至 0.2233 dB。共同达标采样范围从 1480–1655 变为 1470–1670 nm，插值带宽从 179.6 增至 200.9 nm。以上为 15 nm 结果；12 nm 同档对照见第 5.5 节。
 
 - `--spectral` 再按逐波长端口模场对比两种器件，所用工程和注入场不变。`step_basis_comparison.csv` 显示双输入最低 PCE 从 99.7385% 变为 99.8398%，最高 IL 从 0.5269 降至 0.2214 dB，插值带宽从 181.4 增至 202.0 nm。未将两种模式展开方式当成独立仿真样本。
+
+### 5.5 加密网格复核和尺寸偏差
+
+固定第 5.4 节选定的尺寸，不用新数据重新选型。需要前两节的基准工程、台阶粗网格工程和 MODE 初筛数据。
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+foreach ($pol in 'TE','TM') {
+    & $py src/lumerical_fdtd.py --length 19700 --corner 135 --pol $pol --step 12
+}
+# --fine 读取两档固定模场的 CSV；--mesh 另外调用 CAD 核验 10 个工程
+& $py src/plot_transition.py --fine --mesh
+# MODE：独立求解两档网格、每档八个波长的端口截面、三线截面和七个台阶截面
+& $py src/transition_tolerance.py
+# 已有 tolerance_d*.npz 和 steps_d*.csv 时，离线重绘及核对零偏差结果
+& $py src/transition_tolerance.py --read
+```
+
+- [横向网格复核](report/figures/step-grid.pdf)：`results/fdtd/step_grid.csv` 为各结构独立取极值的结果，`step_grid_center.csv` 为设计点，`step_grid_gain.csv` 是同网格、同输入、同波长配对相减。正值表示 PCE 上升或 IL 降低。`mesh_audit_steps_fine.csv` 保存实际网格、界面至最近网格线的距离和端口位置。两档网格都使用固定 1550 nm 端口模场，不与逐波长重投影混排。
+- 12 nm 网格下，C 波段八点双输入最低 PCE 从 99.9273% 升至 99.9747%，最大 IL 从 0.5312 降至 0.2233 dB；最差点均为 1530 nm、TE。共同合格采样范围从 1465–1675 扩展至 1455–1685 nm，插值宽度从 216.3 变为 236.6 nm。两档网格合计 32 对结果均为台阶 PCE 更高、IL 更低，但台阶自身的带宽估计随网格改变约 35.7 nm，不能宣称带宽已收敛或已超越论文。
+- [联合偏差](report/figures/step-tolerance.pdf)：`[plan.tolerance]` 规定台阶边长偏差 ±15 nm（步长 5 nm），中央段长度偏差 ±300 nm（步长 100 nm）。两端宽高同步变化、内角不动；两端过渡段长度不变，总长随中央段变化。`results/mode/tolerance_samples.csv` 记录 49 × 2 网格 × 8 波长 × 2 输入，`tolerance_joint.csv` 分别保留 PCE、IL 最差工况，`tolerance_phase.csv` 用 1550 nm 折射率差估算保持标称相位所需的长度改变量，超出扫描范围时不外推效率。
+- 49 组双模估计均满足 ER > 20 dB 且 IL ≤ 0.40 dB，另要求 PCE ≥ 99.9% 时为 16 组。最差组合为边长 +15 nm、长度 −300 nm，最低 PCE 99.2081%，最大估计 IL 0.2882 dB。边长 +5 nm 时，4 nm 网格预测补偿长度约 +217 nm，联合扫描最佳采样点为 +200 nm。标称零偏差结果与原筛选逐网格核对，未重新选型。这不是 49 次 FDTD，也不能推断加工良率。
 
 ## 6. 阶段报告与源码包
 
@@ -187,4 +209,4 @@ cd ..
 git archive --format=zip -o results/rotator-source.zip HEAD src configs requirements.txt README.md
 ```
 
-[5 分钟讲稿与 12 个答辩问题](slides/defense-notes.md)供排练，尚不是答辩 PPT。封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。
+[5 分钟讲稿与 14 个答辩问题](slides/defense-notes.md)供排练，尚不是答辩 PPT。封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。

@@ -255,13 +255,14 @@ def fields(length, pol, xy):
         export(fig, f"fdtd-fields-{length}-{pol}-d{xy}")
 
 
-def audit_mesh(app, candidate=None):
+def audit_mesh(app, candidate=None, fine=False):
     """Read solver grid, not nominal max step. The CAD files are never modified."""
     rows = []
     reference = {}
     cases = [(BASE, COARSE, 0), (SHORT, COARSE, 0), (BASE, FINE, 0)]
     if candidate:
-        cases.append((candidate["total_nm"], COARSE, candidate["side_nm"]))
+        for xy in (COARSE, FINE) if fine else (COARSE,):
+            cases.append((candidate["total_nm"], xy, candidate["side_nm"]))
     for length, xy, corner in cases:
         for pol in POLS:
             stem = (
@@ -303,9 +304,24 @@ def audit_mesh(app, candidate=None):
                 row[mon + "_z_nm"] = (
                     app.getdata(mon, "z") / NM if app.getnamednumber(mon) else None
                 )
+            for mon, sign in [("inplane", -1), ("outplane", 1)]:
+                z = row[mon + "_z_nm"]
+                offset = sign * z - length / 2
+                # Monitors snap to the axial grid; compare actual planes at equal length.
+                np.testing.assert_allclose(
+                    z, reference.setdefault((mon, length), z), rtol=0, atol=1e-5
+                )
+                np.testing.assert_allclose(
+                    offset,
+                    V["probe_offsets_nm"][1],
+                    rtol=0,
+                    atol=row["max_dz_nm"] / 2 + 1e-5,
+                )
+                row[mon + "_offset_nm"] = offset
             print(row)
             rows.append(row)
-    write_csv("mesh_audit_steps" if candidate else "mesh_audit", rows)
+    stem = "mesh_audit_steps" if candidate else "mesh_audit"
+    write_csv(stem + ("_fine" if fine else ""), rows)
 
 
 def mesh_check():
