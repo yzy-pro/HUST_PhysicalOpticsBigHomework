@@ -1,0 +1,4 @@
+# Validated in the workspace venv on Windows, CPython 3.14.7.
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2

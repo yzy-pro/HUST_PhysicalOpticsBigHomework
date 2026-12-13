@@ -52,3 +52,11 @@ length_candidates_nm = [18600, 18700, 18800, 18900, 19000, 19100, 19200]
 coarse_wavelengths_nm = [1530, 1535, 1540, 1545, 1550, 1555, 1560, 1565]
 validation_step_nm = 1
 max_il_db = 0.40
+
+# 自编二维 Yee 求解器：外框为 PEC，不沿用三维 PML 设置。
+[plan.yee]
+box_nm = 3000
+check_box_nm = 4000
+sweep_step_nm = 6
+check_step_nm = 4
+shift_index = 2.5
