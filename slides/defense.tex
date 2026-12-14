@@ -1,0 +1,206 @@
+% !TEX program = xelatex
+% 在 slides/ 编译。照片、原始工程和 results/ 均不参与构建。
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[UTF8,fontset=none,scheme=plain]{ctex}
+\usepackage{booktabs}
+\usefonttheme{professionalfonts}
+\IfFontExistsTF{Microsoft YaHei}{%
+  \setsansfont[AutoFakeSlant=0.16]{Microsoft YaHei}
+  \setCJKmainfont{Microsoft YaHei}\setCJKsansfont{Microsoft YaHei}
+}{%
+  \setCJKmainfont{FandolHei-Regular}[BoldFont=FandolHei-Bold]
+  \setCJKsansfont{FandolHei-Regular}[BoldFont=FandolHei-Bold]
+}
+\graphicspath{{../report/figures/}}
+\title{集成偏振旋转器}
+\subtitle{交叉狭缝波导的偏振转换与插损优化}
+\author{} % 核实名单后填写；留空时不显示人名。
+\date{}
+\hypersetup{pdftitle={集成偏振旋转器：交叉狭缝波导的偏振转换与插损优化},pdfsubject={物理光学课程答辩}}
+\definecolor{ink}{HTML}{142947}
+\definecolor{muted}{HTML}{445D78}
+\definecolor{sea}{HTML}{007666}
+\definecolor{night}{HTML}{0A0B23}
+\definecolor{aqua}{HTML}{6EE2CE}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{alerted text}{fg=sea}
+\setbeamerfont{frametitle}{size=\fontsize{17}{21},series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{frametitle}{\vspace{3.5mm}\raggedright\insertframetitle\par\vspace{1mm}}
+\newcommand{\nm}{\,\mathrm{nm}}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\newcommand{\db}{\,\mathrm{dB}}
+\newcommand{\key}[1]{{\color{sea}\ifmmode\mathbf{#1}\else\bfseries #1\fi}}
+\newcommand{\lead}[1]{{\color{muted}\small #1\par}\vspace{2mm}}
+\newcommand{\topic}[1]{\par{\bfseries #1\par}\vspace{1.3mm}}
+\newcommand{\exhibit}[2][]{\par{\centering\includegraphics[#1]{#2}\par}}
+\newcommand{\source}{}
+\newcommand{\credit}[1]{\gdef\source{#1}}
+\newcommand{\folio}{\insertframenumber}
+\newcommand{\wang}{Wang 等，Applied Optics 54, 3805 (2015)}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip8mm\color{muted}\fontsize{7}{9}\selectfont\source\hfil\folio\hskip8mm}\vskip3.4mm}
+\renewcommand{\arraystretch}{1.48}
+\begin{document}
+
+% 01  0:00–0:20。封面右侧取自基准器件中点的 |Ex| 场图，只作题图。
+{\setbeamercolor{background canvas}{bg=night}
+\begin{frame}[plain]
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.535\textwidth}
+{\color{aqua}\small 华中科技大学\quad 物理光学课程答辩\par}
+\vspace{8mm}
+{\color{white}\bfseries\fontsize{25}{31}\selectfont\inserttitle\par}
+\vspace{3mm}
+{\color{white}\normalsize\insertsubtitle\par}
+\vspace{8mm}
+{\color{aqua}\small 光学与电子信息学院\par\insertauthor\par}
+\end{column}
+\begin{column}{.465\textwidth}
+\exhibit[width=\linewidth,trim=218bp 212bp 241bp 28bp,clip]{fdtd-fields-18900-TE-d12}
+\end{column}
+\end{columns}
+\end{frame}}
+
+% 02  0:20–1:00
+\credit{结构依据：\wang，图 1。场图：本组二维 Yee 本征模计算。}
+\begin{frame}[t]{去掉一根硅线，TE 输入就能激发两个杂化模}
+\lead{设计波长 $1550\nm$。硅线边长 $180\nm$，横槽和竖槽均宽 $50\nm$，槽内填充二氧化硅。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.60\textwidth}
+\exhibit[width=\linewidth]{yee-sections}
+\end{column}
+\begin{column}{.365\textwidth}
+\topic{四线端口}
+TE 模以水平电场 $E_x$ 为主，TM 模以竖直电场 $E_y$ 为主。\par
+\vspace{4mm}
+\topic{三线旋转区}
+右上角缺失打破上下、左右镜面对称。两个杂化模都含有明显的 $E_x$ 和 $E_y$ 分量。
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% 03  1:00–1:40
+\credit{本组理想双模推导及 MODE 截面投影，见报告第 2.2、3.5 节。}
+\begin{frame}[t]{光轴角为 45° 时，理想模型的两模等幅激发}
+\lead{左式取 TE 入射。理想光轴角 $\alpha$ 从 TE 方向量起，$\Delta\phi$ 是两模传播后的相位差。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.415\textwidth}
+\topic{理想双模模型}
+\vspace{-2mm}
+\[\eta=\sin^2(2\alpha)\,\sin^2(\Delta\phi/2)\]
+相位差为 $\pi$ 时：\par\vspace{2mm}
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+光轴角 & $15^\circ$ & $30^\circ$ & $45^\circ$\\
+转换效率 & 25\% & 75\% & \key{100\%}\\\bottomrule
+\end{tabular*}}
+\end{column}
+\begin{column}{.535\textwidth}
+% 保留原图右侧完整坐标轴及图例，配独立标题。
+{\centering\small\bfseries 截面投影估计，固定长度 18.9 μm\par}
+\exhibit[height=4.22cm,trim=297bp 0bp 0bp 21bp,clip]{mode-projection}
+\end{column}
+\end{columns}
+\vfill
+{\small 改变左上硅线高度会同时改变模式重叠和相位差。等边截面的投影角为 \key{$44.21^\circ$}，TE 输入的估计转换效率为 \key{99.92\%}。}
+\end{frame}
+
+% 04  1:40–2:10
+\credit{文献：\wang，图 4。本组 Yee 与 MODE 的局部步长为 $2\nm$。}
+\begin{frame}[t]{两种算法算出的半拍长都接近文献的 18.9 μm}
+\lead{在 $1550\nm$ 处独立求出两个有效折射率，再计算相位差首次达到 $\pi$ 所需的半拍长。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.32\textwidth}
+\centering
+{\color{sea}\Large $\displaystyle L_\pi=\frac{\lambda}{2|n_1-n_2|}$\par}
+\vspace{4mm}
+{\small 当两模等幅激发时，原偏振分量在半拍长处相消，正交分量相加。\par}
+\end{column}
+\begin{column}{.63\textwidth}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+双槽厚度 & $50\nm$ & $20\nm$\\\midrule
+Wang 等 & $18.9\um$ & $7.9\um$\\
+自编 Yee & $18.867\um$ & $8.231\um$\\
+MODE & $18.924\um$ & $8.234\um$\\\bottomrule
+\end{tabular*}
+\end{column}
+\end{columns}
+\vfill
+设计点的偏差都小于 \key{0.2\%}。两槽缩至 $20\nm$ 时，两种结果均比文献高约 \key{4.2\%}。
+\vfill
+\end{frame}
+
+% 05  2:10–3:00
+\credit{三维 FDTD，TE 入射，$1550\nm$，局部上限 $12\times12\times30\,\mathrm{nm}^3$。对照：\wang。}
+\begin{frame}[t]{转换效率超 99.9\%，为何目标模只收到约 89\%？}
+\lead{把入射功率 $P_i$ 记为 100 份，目标 TM 模收到 $P_t=88.964$ 份，原 TE 模收到 $P_s=0.040$ 份。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.59\textwidth}
+\exhibit[width=\linewidth]{fdtd-fields-18900-TE-d12}
+\end{column}
+\begin{column}{.38\textwidth}
+\topic{两模偏振转换效率}
+{\small $\displaystyle \mathrm{PCE}=\frac{P_t}{P_t+P_s}=\key{99.955\%}$\par}
+\vspace{4mm}
+\topic{目标模透射率}
+$\displaystyle P_t/P_i=\key{88.964\%}$\par
+\vspace{4mm}
+{\small 插入损耗 $\displaystyle -10\log_{10}\frac{P_t+P_s}{P_i}$\\[1.5mm]
+为 \key{0.506 dB}，文献值为 0.37 dB。\par}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% 06  3:00–3:45
+\credit{台阶尺寸由本组设计。界面匹配思路参考 Zhang 等，Applied Physics Letters 101, 021105 (2012)。}
+\begin{frame}[t]{缩短三线段后插损仍超标，两端改用单台阶过渡}
+\lead{15 nm 网格下，缩短 100 nm 后 C 波段最大插损仍为 0.535 dB，超过自定上限 0.40 dB。}
+\vfill
+\exhibit[height=4.05cm]{step-sections}
+\vfill
+{\small 用双模投影筛选 186 组尺寸。选定的过渡段保留边长 $135\nm$ 的右上硅线。输出侧按相反顺序过渡，器件总长为 \key{19.7 μm}。\par}
+\end{frame}
+
+% 07  3:45–4:20
+\credit{本组三维 FDTD，固定 $1550\nm$ 端口模场，轴向步长上限 $30\nm$。两幅图的正值均表示台阶方案更好。}
+\begin{frame}[t]{32 对同条件比较中，台阶方案的插损都更低}
+\lead{横向网格上限取 15 和 12 nm。每档分别比较 TE、TM 输入在 C 波段八个波长的结果。}
+\vfill
+\exhibit[height=4.75cm]{step-grid}
+\vfill
+{\small 加密后，PCE 的增幅减小，但两档网格下每个采样点的插损都降低了约 \key{0.29 至 0.31 dB}。\par}
+\end{frame}
+
+% 08  4:20–5:00
+\credit{本组三维 FDTD，横向上限 $12\nm$。C 波段取 $1530$ 至 $1565\nm$，间隔 $5\nm$，两种输入分别计算。}
+\begin{frame}[t,label=closing]{两种输入的目标模透射率均超过 95\%}
+\lead{加入台阶并调整中央段后，总长增加 $0.8\um$。目标模透射率取设计波长 $1550\nm$ 处的值。}
+\vfill
+{\centering
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+三维传播结果 & 突变基准 & 单台阶方案\\\midrule
+TE 入射，TM 透射率 & 88.96\% & \key{95.25\%}\\
+TM 入射，TE 透射率 & 89.03\% & \key{95.32\%}\\\midrule
+C 波段最低转换效率 & 99.9273\% & 99.9747\%\\
+C 波段最大插损 & 0.5312 dB & \key{0.2233 dB}\\\bottomrule
+\end{tabular*}\par}
+\vfill
+{\small 降低插损的效果在两档网格上都能看到。带宽仍对网格敏感，台阶高度也需要单独控制。\par}
+\vspace{2mm}
+{\footnotesize\color{sea}\hyperlink{band}{带宽与网格}\qquad\hyperlink{tolerance}{尺寸偏差}\qquad\hyperlink{screen}{选型依据}\qquad\hyperlink{reverse}{TM 入射场}\hfill\textbf{谢谢各位老师！}\par}
+\end{frame}
+
+\pdfstringdefDisableCommands{\def\translate#1{问答备用}}
+\appendix
+\renewcommand{\folio}{\hyperlink{closing}{\textcolor{sea}{返回结论}}\quad\insertframenumber}
+\input{backup.tex}
+\end{document}

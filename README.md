@@ -1,6 +1,6 @@
 # 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
-[LaTeX 阶段报告](report/main.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
+[LaTeX 阶段报告](report/main.pdf) · [Beamer 答辩放映版](slides/defense.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
 
@@ -209,4 +209,24 @@ cd ..
 git archive --format=zip -o results/rotator-source.zip HEAD src configs requirements.txt README.md
 ```
 
-[5 分钟讲稿与 14 个答辩问题](slides/defense-notes.md)供排练，尚不是答辩 PPT。封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。
+封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。
+
+## 7. LaTeX Beamer 答辩
+
+[放映 PDF](slides/defense.pdf) · [正片源稿](slides/defense.tex) · [备用页源稿](slides/backup.tex) · [逐页讲稿与 14 个追问](slides/defense-notes.md)。
+
+- 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–12 页，答完点击“返回结论”。时间为排练目标。主讲人尚未确认，确定后在 `defense.tex` 的 `\author{}` 中填写。
+- 在 `slides/` 编译，直接引用 `../report/figures/` 的 PDF 图件，不依赖本地仿真结果或 PowerPoint。实测 Tectonic 0.17.0 和微软雅黑。没有微软雅黑时源稿改用 Fandol 黑体，字宽可能不同，需复查分页及换行。
+- 本项目用 Beamer 制作答辩，输出 PDF。课程列出的提交材料是答辩 PPT，需向老师或助教确认是否接受 PDF 放映和提交。
+
+```powershell
+cd slides
+& "$HOME/.local/bin/tectonic.exe" --keep-logs --keep-intermediates defense.tex
+# 完整 TeX Live 环境也可用 latexmk -xelatex -interaction=nonstopmode -halt-on-error defense.tex
+cd ..
+# 单独打包已提交的答辩文件与引用图件，保持相对路径。不要并入仿真源码包。
+$figs = 'yee-sections','mode-projection','fdtd-fields-18900-TE-d12','step-sections','step-grid','step-tolerance','step-screen','fdtd-fields-18900-TM-d12'
+$paths = $figs | ForEach-Object { "report/figures/$_.pdf" }
+New-Item -ItemType Directory -Force results | Out-Null
+git archive --format=zip -o results/rotator-beamer.zip HEAD slides $paths
+```

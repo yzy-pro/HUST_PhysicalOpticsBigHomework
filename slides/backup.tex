@@ -1,0 +1,55 @@
+% 以下四页用于 1–3 分钟问答，不计入 5 分钟正片。
+\credit{\wang，图 7。本组固定中心波长模场，按消光比插值。}
+\begin{frame}[t,label=band]{为什么还不能断言带宽超过文献的 230 nm？}
+\lead{共同工作带覆盖 $1550\nm$，两种输入均须连续满足 $\mathrm{ER}=10\log_{10}(P_t/P_s)>20\db$。}
+\vfill
+{\centering\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+结构与横向网格 & TE 消光比 & TM 消光比 & TE 插损 & 共同带宽\\\midrule
+文献基准，4 nm & 31.6 dB & 31.9 dB & 0.37 dB & 230 nm\\
+突变基准，15 nm & 27.13 dB & 27.63 dB & 0.511 dB & 179.6 nm\\
+突变基准，12 nm & 33.50 dB & 35.50 dB & 0.506 dB & 216.3 nm\\\midrule
+单台阶，15 nm & 29.86 dB & 30.38 dB & 0.211 dB & 200.9 nm\\
+单台阶，12 nm & 39.33 dB & 46.14 dB & 0.211 dB & 236.6 nm\\\bottomrule
+\end{tabular*}\par}
+\vspace{1mm}
+{\footnotesize\color{muted}消光比与插损均取 $1550\nm$。文献轴向网格为 $20\nm$，本组轴向上限为 $30\nm$。\par}
+\vfill
+{\small 台阶带宽随网格变化了 \key{35.7 nm}，远大于加密结果与文献值的 6.6 nm 差距。\par}
+\end{frame}
+
+\credit{本组 MODE 双模估计。黑框表示最低 PCE 至少 99.9\%，最大估计插损不超过 0.40 dB。}
+\begin{frame}[t,label=tolerance]{台阶边长增大时，加长中央段可补偿相位差}
+\lead{两端台阶同时增宽、增高。每端过渡段仍长 $1.5\um$，中央段长度独立变化。}
+\vfill
+\exhibit[height=4.65cm]{step-tolerance}
+\vfill
+{\small 台阶边长增加 $5\nm$ 时，中央段缩短 $200\nm$ 的最低 PCE 为 99.80\%，改为加长 $200\nm$ 则回升至 \key{99.96\%}。这 49 组是离散双模估计，不能用来计算加工良率。\par}
+\end{frame}
+
+\credit{本组 MODE 双模筛选，按两档网格、两种输入及 C 波段八个波长取最差值。星号为选入三维验证的尺寸。}
+\begin{frame}[t,label=screen]{120 nm 台阶的估计插损更低，为什么选 135 nm？}
+\lead{比较 6 个边长和 31 个长度。估计插损不超过 0.40 dB 时，优先提高最低 PCE。}
+\vfill
+\exhibit[height=4.6cm]{step-screen}
+\vfill
+{\small 120 nm 台阶配 $16.1\um$ 中央段时，最低 PCE 为 99.9552\%。135 nm 方案仅领先约 \mbox{\key{0.004 个百分点}}。两者尚未进行三维对照。\par}
+\end{frame}
+
+\credit{本组突变基准三维 FDTD，$1550\nm$，局部网格上限 $12\times12\times30\,\mathrm{nm}^3$。白线表示硅线边界。}
+\begin{frame}[t,label=reverse]{TM 入射时，强场从横槽转移到竖槽}
+\lead{波沿 $+z$ 传播。三处采样面依次靠近三线段入口、中点和出口，六幅图使用同一峰值归一化。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.60\textwidth}
+\exhibit[width=\linewidth]{fdtd-fields-18900-TM-d12}
+\end{column}
+\begin{column}{.36\textwidth}
+\topic{中点是圆偏振吗？}
+中点处，$E_y$ 在横向电场模平方积分中的占比为 48.58\%。\par
+\vspace{3mm}
+分量强度接近还不够。还要知道同一点两分量的相对相位是否为 $\pm\pi/2$。\par
+\end{column}
+\end{columns}
+\vfill
+\end{frame}

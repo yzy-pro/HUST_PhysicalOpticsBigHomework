@@ -11,3 +11,14 @@ __pycache__/
 /report/*.fls
 /report/*.xdv
 /report/*.synctex.gz
+/slides/*.aux
+/slides/*.log
+/slides/*.out
+/slides/*.toc
+/slides/*.nav
+/slides/*.snm
+/slides/*.vrb
+/slides/*.fls
+/slides/*.fdb_latexmk
+/slides/*.synctex.gz
+/slides/*.xdv
