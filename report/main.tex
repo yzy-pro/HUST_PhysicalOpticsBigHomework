@@ -2,6 +2,8 @@
 \documentclass[UTF8,a4paper,zihao=-4,fontset=windows,oneside]{ctexrep}
 \usepackage[margin=2.55cm]{geometry}
 \usepackage{amsmath,booktabs,graphicx,caption,setspace,etoolbox}
+\usepackage[unicode,hidelinks,bookmarksopen,bookmarksopenlevel=0,linktoc=all]{hyperref}
+\hypersetup{pdftitle={集成偏振旋转器},pdfsubject={物理光学大作业报告}}
 \DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
 \setmainfont{Times New Roman}
 \setCJKfamilyfont{body}[AutoFakeBold=2.2]{SimSun}
@@ -43,6 +45,7 @@
 \input{sections/transition}
 \input{sections/conclusion}
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{参考文献}
 \bibliographystyle{unsrt}
 \bibliography{references}

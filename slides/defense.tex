@@ -14,7 +14,7 @@
 \graphicspath{{../report/figures/}}
 \title{集成偏振旋转器}
 \subtitle{交叉狭缝波导的偏振转换与插损优化}
-\author{} % 核实名单后填写；留空时不显示人名。
+\author{汇报人：待填写}
 \date{}
 \hypersetup{pdftitle={集成偏振旋转器：交叉狭缝波导的偏振转换与插损优化},pdfsubject={物理光学课程答辩}}
 \definecolor{ink}{HTML}{142947}
@@ -86,7 +86,7 @@ TE 模以水平电场 $E_x$ 为主，TM 模以竖直电场 $E_y$ 为主。\par
 \end{frame}
 
 % 03  1:00–1:40
-\credit{本组理想双模推导及 MODE 截面投影，见报告第 2.2、3.5 节。}
+\credit{本组理想双模推导与 MODE 截面投影（局部网格 4 nm），见报告第 2.2、3.5 节。}
 \begin{frame}[t]{光轴角为 45° 时，理想模型的两模等幅激发}
 \lead{左式取 TE 入射。理想光轴角 $\alpha$ 从 TE 方向量起，$\Delta\phi$ 是两模传播后的相位差。}
 \vfill
@@ -103,7 +103,7 @@ TE 模以水平电场 $E_x$ 为主，TM 模以竖直电场 $E_y$ 为主。\par
 \end{column}
 \begin{column}{.535\textwidth}
 % 保留原图右侧完整坐标轴及图例，配独立标题。
-{\centering\small\bfseries 截面投影估计，固定长度 18.9 μm\par}
+{\centering\small\bfseries 固定长度 18.9 μm，两条曲线共用 TE 投影角\par}
 \exhibit[height=4.22cm,trim=297bp 0bp 0bp 21bp,clip]{mode-projection}
 \end{column}
 \end{columns}
@@ -182,16 +182,16 @@ $\displaystyle P_t/P_i=\key{88.964\%}$\par
 
 % 08  4:20–5:00
 \credit{本组三维 FDTD，横向上限 $12\nm$。C 波段取 $1530$ 至 $1565\nm$，间隔 $5\nm$，两种输入分别计算。}
-\begin{frame}[t,label=closing]{两种输入的目标模透射率均超过 95\%}
-\lead{加入台阶并调整中央段后，总长增加 $0.8\um$。目标模透射率取设计波长 $1550\nm$ 处的值。}
+\begin{frame}[t,label=closing]{1550 nm 处，两种输入的目标模透射率均超过 95\%}
+\lead{总长增加 $0.8\um$。前两行取设计波长，后两行取 C 波段八个采样点的最差值。}
 \vfill
 {\centering
 \begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
 三维传播结果 & 突变基准 & 单台阶方案\\\midrule
 TE 入射，TM 透射率 & 88.96\% & \key{95.25\%}\\
 TM 入射，TE 透射率 & 89.03\% & \key{95.32\%}\\\midrule
-C 波段最低转换效率 & 99.9273\% & 99.9747\%\\
-C 波段最大插损 & 0.5312 dB & \key{0.2233 dB}\\\bottomrule
+C 波段采样最低转换效率 & 99.9273\% & 99.9747\%\\
+C 波段采样最大插损 & 0.5312 dB & \key{0.2233 dB}\\\bottomrule
 \end{tabular*}\par}
 \vfill
 {\small 降低插损的效果在两档网格上都能看到。带宽仍对网格敏感，台阶高度也需要单独控制。\par}

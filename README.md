@@ -1,6 +1,6 @@
 # 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
-[LaTeX 阶段报告](report/main.pdf) · [Beamer 答辩放映版](slides/defense.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
+[LaTeX 报告（个人信息待填）](report/main.pdf) · [Beamer 答辩放映版](slides/defense.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
 
@@ -147,7 +147,7 @@ foreach ($pol in 'TE','TM') {
 
 ### 5.4 单台阶过渡：MODE 筛选与 FDTD 独立复核
 
-本项目在原四线端口与三线区之间各插入 1.5 μm 过渡段。右上方硅线的内角固定为 `(25, 230) nm`，边长为 `a`。两个端口不变，三线段长 `Lc`，**总长度 `L = Lc + 3 μm`**，光源与监视器距离以过渡段外界面为准。结构动机参考 Zhang 等使用模场尺寸转换器减小界面失配的做法（*Applied Physics Letters* 101, 021105, 2012，DOI `10.1063/1.4734640`），本项目提出的离散台阶不是该文的渐变结构，也不属于 Wang 等的原设计。
+本项目在原四线端口与三线区之间各插入 1.5 μm 过渡段。右上方硅线的内角固定为 `(25, 230) nm`，边长为 `a`。两个端口不变，三线段长 `Lc`，**总长度 `L = Lc + 3 μm`**，光源与监视器距离以过渡段外界面为准。结构动机参考 Zhang 等水平狭缝波导中的渐变过渡（*Applied Physics Letters* 101, 021105, 2012，DOI `10.1063/1.4734640`），本项目提出的离散台阶不是该文的渐变结构，也不属于 Wang 等的原设计。
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
@@ -196,7 +196,7 @@ foreach ($pol in 'TE','TM') {
 - [联合偏差](report/figures/step-tolerance.pdf)：`[plan.tolerance]` 规定台阶边长偏差 ±15 nm（步长 5 nm），中央段长度偏差 ±300 nm（步长 100 nm）。两端宽高同步变化、内角不动；两端过渡段长度不变，总长随中央段变化。`results/mode/tolerance_samples.csv` 记录 49 × 2 网格 × 8 波长 × 2 输入，`tolerance_joint.csv` 分别保留 PCE、IL 最差工况，`tolerance_phase.csv` 用 1550 nm 折射率差估算保持标称相位所需的长度改变量，超出扫描范围时不外推效率。
 - 49 组双模估计均满足 ER > 20 dB 且 IL ≤ 0.40 dB，另要求 PCE ≥ 99.9% 时为 16 组。最差组合为边长 +15 nm、长度 −300 nm，最低 PCE 99.2081%，最大估计 IL 0.2882 dB。边长 +5 nm 时，4 nm 网格预测补偿长度约 +217 nm，联合扫描最佳采样点为 +200 nm。标称零偏差结果与原筛选逐网格核对，未重新选型。这不是 49 次 FDTD，也不能推断加工良率。
 
-## 6. 阶段报告与源码包
+## 6. 报告与源码包
 
 报告只维护 LaTeX。Windows 需要宋体、黑体、华文中宋及 Times New Roman。正文和图表随仓库提供，不需要重新求解即可编译。本机未检测到 TeX Live，使用 Tectonic 0.17.0（含 BibTeX）编译；首次使用可能需要下载宏包。
 
@@ -205,19 +205,26 @@ cd report
 & "$HOME/.local/bin/tectonic.exe" --keep-logs --keep-intermediates main.tex
 # 如已安装完整 TeX Live，也可用 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 cd ..
+New-Item -ItemType Directory -Force results | Out-Null
+# 报告单独存档，附源码、图件和 PDF；不把它放进仿真源码包
+git archive --format=zip -o results/rotator-report.zip HEAD report
 # 仅打包已提交的仿真源码、配置、依赖和运行说明；不含 results/ 和报告图件
 git archive --format=zip -o results/rotator-source.zip HEAD src configs requirements.txt README.md
 ```
 
-封面信息、成员贡献与个人感想需本人补充，报告仍为阶段稿。定稿后由用户自行转换为课程要求的 Word 版，不在构建流程中自动转换。
+提交前保留以下人工核实环节：
+
+- [报告封面](report/sections/front.tex)：按实际人数填写组长、组员的班级、姓名和学号，以及指导教师、提交日期，去掉“阶段稿”。
+- [成员贡献、大作业感受与致谢](report/sections/conclusion.tex)：由每位成员补充实际分工、个人收获和感想，核实致谢内容。改动后重新编译，复查目录、页码与分章分页。
+- 用定稿 PDF 打印纸质报告。由用户自行转换并核对课程要求的 Word 版，尤其检查公式、图表、字体和分页；构建流程不做转换。
 
 ## 7. LaTeX Beamer 答辩
 
 [放映 PDF](slides/defense.pdf) · [正片源稿](slides/defense.tex) · [备用页源稿](slides/backup.tex) · [逐页讲稿与 14 个追问](slides/defense-notes.md)。
 
-- 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–12 页，答完点击“返回结论”。时间为排练目标。主讲人尚未确认，确定后在 `defense.tex` 的 `\author{}` 中填写。
+- 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–12 页，答完点击“返回结论”。时间为排练目标。在 `defense.tex` 的 `\author{汇报人：待填写}` 中填入 1–2 位主讲人，重新编译后进行计时排练。
 - 在 `slides/` 编译，直接引用 `../report/figures/` 的 PDF 图件，不依赖本地仿真结果或 PowerPoint。实测 Tectonic 0.17.0 和微软雅黑。没有微软雅黑时源稿改用 Fandol 黑体，字宽可能不同，需复查分页及换行。
-- 本项目用 Beamer 制作答辩，输出 PDF。课程列出的提交材料是答辩 PPT，需向老师或助教确认是否接受 PDF 放映和提交。
+- 直接使用 `slides/defense.pdf` 作为答辩 PPT，无需转换为 PowerPoint 文件。
 
 ```powershell
 cd slides
