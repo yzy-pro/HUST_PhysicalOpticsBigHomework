@@ -1,0 +1,30 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "TeX Live: 编译报告或答辩 PDF",
+            "type": "process",
+            "command": "D:/texlive/2026/bin/windows/latexmk.exe",
+            "args": [
+                "-cd",
+                "-xelatex",
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-file-line-error",
+                "${input:texRoot}"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "texRoot",
+            "type": "pickString",
+            "description": "选择要编译的主文件",
+            "options": ["report/main.tex", "slides/defense.tex"]
+        }
+    ]
+}

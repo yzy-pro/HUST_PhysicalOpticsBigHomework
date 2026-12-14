@@ -1,0 +1,24 @@
+{
+    "latex-workshop.latex.build.enableMagicComments": true,
+    "latex-workshop.latex.recipe.default": "TeX Live: XeLaTeX (latexmk)",
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "TeX Live: XeLaTeX (latexmk)",
+            "tools": ["texlive-xelatexmk"]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "texlive-xelatexmk",
+            "command": "D:/texlive/2026/bin/windows/latexmk.exe",
+            "args": [
+                "-xelatex",
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-file-line-error",
+                "%DOCFILE_EXT%"
+            ]
+        }
+    ]
+}

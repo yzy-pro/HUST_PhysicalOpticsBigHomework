@@ -198,12 +198,15 @@ foreach ($pol in 'TE','TM') {
 
 ## 6. 报告与源码包
 
-报告只维护 LaTeX。Windows 需要宋体、黑体、华文中宋及 Times New Roman。正文和图表随仓库提供，不需要重新求解即可编译。本机未检测到 TeX Live，使用 Tectonic 0.17.0（含 BibTeX）编译；首次使用可能需要下载宏包。
+报告只维护 LaTeX。Windows 需要宋体、黑体、华文中宋及 Times New Roman。正文和图表随仓库提供，不需要重新求解即可编译。使用 TeX Live 2026 的 `latexmk -xelatex` 编译，自动处理 BibTeX 和交叉引用。
+
+**VS Code / LaTeX Workshop**：打开整个仓库文件夹。选中 `report/main.tex`、`slides/defense.tex` 或对应的 `.tex` 子文件，按 `Ctrl+Alt+B` 编译、`Ctrl+Alt+V` 预览。子文件首行的 `% !TEX root` 指向各自主文件。不要在日志面板调用插件编译；此时可直接按 `Ctrl+Shift+B` 选择报告或答辩。PDF 与主文件同目录。
+
+工作区的 `.vscode/settings.json` 和 `.vscode/tasks.json` 直接调用 `D:/texlive/2026/bin/windows/latexmk.exe`，换安装位置时同步更新两处。命令行等效操作如下：
 
 ```powershell
 cd report
-& "$HOME/.local/bin/tectonic.exe" --keep-logs --keep-intermediates main.tex
-# 如已安装完整 TeX Live，也可用 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+& "D:/texlive/2026/bin/windows/latexmk.exe" -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error main.tex
 cd ..
 New-Item -ItemType Directory -Force results | Out-Null
 # 报告单独存档，附源码、图件和 PDF；不把它放进仿真源码包
@@ -223,13 +226,12 @@ git archive --format=zip -o results/rotator-source.zip HEAD src configs requirem
 [放映 PDF](slides/defense.pdf) · [正片源稿](slides/defense.tex) · [备用页源稿](slides/backup.tex) · [逐页讲稿与 14 个追问](slides/defense-notes.md)。
 
 - 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–12 页，答完点击“返回结论”。时间为排练目标。在 `defense.tex` 的 `\author{汇报人：待填写}` 中填入 1–2 位主讲人，重新编译后进行计时排练。
-- 在 `slides/` 编译，直接引用 `../report/figures/` 的 PDF 图件，不依赖本地仿真结果或 PowerPoint。实测 Tectonic 0.17.0 和微软雅黑。没有微软雅黑时源稿改用 Fandol 黑体，字宽可能不同，需复查分页及换行。
+- 在 `slides/` 编译，直接引用 `../report/figures/` 的 PDF 图件，不依赖本地仿真结果或 PowerPoint。使用 TeX Live 2026 和微软雅黑。没有微软雅黑时源稿改用 Fandol 黑体，字宽可能不同，需复查分页及换行。
 - 直接使用 `slides/defense.pdf` 作为答辩 PPT，无需转换为 PowerPoint 文件。
 
 ```powershell
 cd slides
-& "$HOME/.local/bin/tectonic.exe" --keep-logs --keep-intermediates defense.tex
-# 完整 TeX Live 环境也可用 latexmk -xelatex -interaction=nonstopmode -halt-on-error defense.tex
+& "D:/texlive/2026/bin/windows/latexmk.exe" -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error defense.tex
 cd ..
 # 单独打包已提交的答辩文件与引用图件，保持相对路径。不要并入仿真源码包。
 $figs = 'yee-sections','mode-projection','fdtd-fields-18900-TE-d12','step-sections','step-grid','step-tolerance','step-screen','fdtd-fields-18900-TM-d12'

@@ -1,7 +1,7 @@
-% !TEX program = xelatex
+% TeX Live: latexmk -xelatex main.tex
 \documentclass[UTF8,a4paper,zihao=-4,fontset=windows,oneside]{ctexrep}
 \usepackage[margin=2.55cm]{geometry}
-\usepackage{amsmath,booktabs,graphicx,caption,setspace,etoolbox}
+\usepackage{amsmath,booktabs,graphicx,caption,setspace}
 \usepackage[unicode,hidelinks,bookmarksopen,bookmarksopenlevel=0,linktoc=all]{hyperref}
 \hypersetup{pdftitle={集成偏振旋转器},pdfsubject={物理光学大作业报告}}
 \DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
@@ -21,10 +21,6 @@
 \DeclareCaptionFont{cn}{\heading\zihao{-4}}
 \captionsetup{font=cn,labelsep=quad,skip=6pt}
 \captionsetup[table]{position=top}
-% Set table text after LaTeX resets the font and alignment inside the float.
-\makeatletter
-\AtBeginEnvironment{table}{\appto\@floatboxreset{\zihao{5}\centering}}
-\makeatother
 \graphicspath{{figures/}}
 \newcommand{\plotfig}[4][0.95]{\begin{figure}[!htb]\centering
  \includegraphics[width=#1\linewidth]{#2}\caption{#3}\label{#4}\end{figure}}

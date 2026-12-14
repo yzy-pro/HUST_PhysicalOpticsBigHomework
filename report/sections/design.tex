@@ -1,7 +1,8 @@
+% !TEX root = ../main.tex
 \chapter{结构设计与仿真}
 \section{文献基准与建模方法}
 按 Wang 等的图 1 和图 4 建模\cite{Wang2015CrossSlot}。以底层下表面为 $y=0$，竖槽中心为 $x=0$，底层两根硅线的横向范围分别为 $[-205,-25]$ 和 $[25,205]\nm$，高度范围为 $[0,180]\nm$；上层位于 $[230,410]\nm$。输入、输出端口各有四根硅线。右上硅线在 $0<z<L$ 的区域中断，形成三线旋转区，两端不加锥形过渡。
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{文献基准参数与本文采用的条件}\label{tab:geom}
 \begin{tabular}{lll}\toprule
 参数 & 数值 & 用途或假设\\\midrule
@@ -21,7 +22,7 @@
  n_{\rm eff}^2\mathbf E_t=\epsilon_r\mathbf E_t+\frac{1}{k_0^2}\left[\nabla_t\!\left(\frac{\nabla_t\cdot(\epsilon_r\mathbf E_t)}{\epsilon_r}\right)+\binom{-\partial_y C}{\partial_x C}\right].
 \end{equation}
 自编程序将横向电场放在交错网格上，硅线边缘与网格对齐，外层网格逐渐加宽。求解稀疏矩阵的两个导模本征对，按有效折射率降序排列。另在 Lumerical MODE 2025 R1 中用全矢量 FDE 独立求解。两者均采用边长 $3\um$ 的计算窗和金属外边界，MODE 在中心 $480\nm$ 方形区域内加密，采用共形网格。局部步长设定相同不代表材料界面离散相同。
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{局部步长 $2\nm$ 下的本征模与文献半拍长对比}\label{tab:check}
 \begin{tabular}{llrrrrr}\toprule
 双槽厚度 & 求解器 & $n_1$ & $n_2$ & $L_\pi$（$\mu$m）& 文献（$\mu$m）& 偏差\\\midrule

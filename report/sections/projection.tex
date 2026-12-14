@@ -1,3 +1,4 @@
+% !TEX root = ../main.tex
 \subsection{由实际截面得到的投影角和双模估计}\label{sec:portproj}
 为将光轴变化与可制造的尺寸联系起来，固定端口、两槽厚度 $50\nm$、波长 $1550\nm$ 及三线段长度 $18.9\um$，只改变 $h_1$。采用 MODE 的 $4\nm$ 局部网格，在相同的 $3.0\times3.1\,\mu\mathrm{m}^2$ 计算窗中求端口模 $p$ 和三线杂化模 $m$。以正向功率归一化两组模场，定义重叠矩阵与 TE 入射下的有效投影角：
 \begin{align}
@@ -10,7 +11,7 @@
 
 图\ref{fig:proj}中，$h_1=160$、180、$200\nm$ 分别对应 $28.48^\circ$、$44.21^\circ$、$61.52^\circ$ 的投影角；TE 入射的估计效率依次为 $66.82\%$、$99.92\%$ 和 $62.79\%$。等边时，两项 TE 重叠权重分别约为 0.487 和 0.461，并不严格相等。投影角度量两个模式被激发的相对强弱，式\eqref{eq:angle}则比较同一模式的两个电场分量，因此前者不必等于后者。改变高度还会改变相位差，本图描述的是几何与相位的联合影响，不能替代三维传播计算。
 
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{固定长度下七组截面的 MODE 两模估计}\label{tab:project}
 \begin{tabular}{rrrrrr}\toprule
 $h_1$（nm）& $\alpha_{\rm eff}$（度）& $n_1$ & $n_2$ & TE 输入 PCE & TM 输入 PCE\\\midrule

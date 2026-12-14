@@ -1,3 +1,4 @@
+% !TEX root = ../main.tex
 \clearpage
 \section{在两端引入单台阶过渡}
 \subsection{结构与筛选方法}
@@ -16,7 +17,7 @@
 \subsection{两种截面网格下的联合筛选}
 在 C 波段八个采样波长上，用 MODE 分别在 $4$ 和 $6\nm$ 的横向局部网格下求解各截面。对同一组尺寸，取两档网格、两种输入及八个波长中最低的 PCE 和最高的估计插损。先按 $0.40\,\mathrm{dB}$ 的上限筛选，再使最低 PCE 最大。图\ref{fig:stepscreen}（a）展示全部尺寸组合；图（b）中每种边长只显示使最低 PCE 最大的那个长度对应的损耗。
 \plotfig{step-screen}{双模初筛结果，星号标出三维复核的候选尺寸}{fig:stepscreen}
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{突变基准与部分台阶方案的双模估计，非三维传播结果}\label{tab:stepscreen}
 \begin{tabular}{lrrrr}\toprule
 右上硅线 & $L_c$（$\mu$m）& 总长度（$\mu$m）& 最低 PCE & 最大估计 IL（dB）\\\midrule
@@ -36,7 +37,7 @@ $a=150\nm$ & 17.4 & 20.4 & 99.9518\% & 0.2882\\\bottomrule
 \subsection{台阶方案与突变基准的三维对照}
 分别向两种器件注入 TE 和 TM。两组均使用 $15\times15\times30\,\mathrm{nm}^3$ 的局部网格上限、固定的 $1550\nm$ 端口模场和相同的参考面标称距离。回读工程确认两组横向网格相同；台阶方案的轴向步长为 $29.988\nm$，四处界面与最近轴向网格线的距离均不超过 $1.60\nm$。
 \plotfig{step-fdtd}{突变与台阶方案的三维光谱，浅色带内检查插损约束}{fig:stepfdtd}
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{在相同粗网格上限下比较两种结构的三维结果}\label{tab:step3d}
 \begin{tabular}{lrr}\toprule
 指标 & 突变基准 & 单台阶方案\\\midrule
@@ -60,7 +61,7 @@ C 波段最高 IL（dB） & 0.5356 & 0.2233\\
 \subsection{横向网格加密后两种结构的性能差异}
 在选定尺寸后保持结构不变，将两种器件的横向局部网格上限都降至 $12\nm$，轴向上限仍为 $30\nm$。本节均采用固定的 $1550\nm$ 端口模场。回读工程核对了同档网格下两种结构的横向坐标，以及相同长度下的轴向坐标和主监视面位置。受轴向离散影响，主监视面距相邻外界面的实际距离在基准中为 $900.00\nm$，在台阶方案中为 $900.61\nm$。
 \plotfig[1.0]{step-grid}{相同网格、波长与输入下的三维结果之差，正值表示台阶方案更好}{fig:stepgrid}
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{固定端口模场时两档网格下的三维双输入结果}\label{tab:stepgrid}
 \begin{tabular}{lrrrrr}\toprule
 结构 & 横向上限 & 最低 PCE & 最高 IL & 共同达标采样范围 & 插值带宽\\

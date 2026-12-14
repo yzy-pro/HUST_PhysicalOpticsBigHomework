@@ -1,10 +1,11 @@
+% !TEX root = ../main.tex
 \clearpage
 \subsection{两种候选长度的三维比较}
 将三线段缩短 $100\nm$ 时，保持端口截面、光源、边界、材料、局部步长上限和主监视面相对界面的距离不变。为使两种长度直接可比，本节统一采用 $1550\nm$ 的端口模场，并在 C 波段按 $5\nm$ 间隔取八个波长。这个离散子集可以发现违反插损约束的点，但即使全部通过，也不能证明更密的波长集合全部通过。
 
 从工程中读回实际坐标，两种长度的横向网格一致，轴向步长分别为 $30.000\nm$（基准）和 $29.987\nm$（短器件）。基准的两处突变界面恰在轴向网格线上，短器件的界面与最近网格线相距约 $1.02\nm$。这是计算窗随器件一起缩短后重新划分网格的结果，并非对设计长度的修正。
 \plotfig{fdtd-length}{两种候选长度的三维计算结果，采用相同端口展开基}{fig:length}
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{双输入共 16 个 C 波段样本的最差表现及宽带采样结果}\label{tab:compare}
 \begin{tabular}{rrrr}\toprule
 长度（$\mu$m）& 最低 PCE & 最大 IL（dB） & 共同 ER 达标采样范围（nm）\\\midrule
@@ -19,7 +20,7 @@
 \section{数值敏感性与复现偏差}
 \subsection{监视面位置对功率读数的影响}
 若输出参考面距离突变界面很近，除前向基模外，还可能接收到辐射场和局部倏逝场。为检验测量位置的影响，本文在 $18.8\um$ 器件的同一次仿真中设置三个输出面。三者的标称位置分别在第二个界面后 $0.3$、$0.9$ 和 $1.5\um$。只改变读取位置，输入参考面保持不变。
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{候选器件在 $1550\nm$ 处的输出面敏感性}\label{tab:positions}
 \begin{tabular}{lrrrrr}\toprule
 输入 & 距离（$\mu$m） & 净通量比（\%） & 两模透射率（\%） & PCE（\%） & IL（dB）\\\midrule
@@ -63,7 +64,7 @@ TE 和 TM 入射的三处插损极差分别为 $0.0093$ 和 $0.0105\,\mathrm{dB}
 \subsection{横向网格加密对残余偏振的影响}
 保持 $18.9\um$ 的长度、$30\nm$ 的轴向步长和固定的 $1550\nm$ 端口展开方式，将局部横向步长上限从 $15\nm$ 降至 $12\nm$，分别求解两种输入。回读四个工程确认轴向网格与主监视面位置相同。
 \plotfig{fdtd-grid}{两种横向网格下的双输入光谱，按各波长的较差结果绘制}{fig:grid}
-\begin{table}[!htb]
+\begin{table}[!htb]\centering\zihao{5}
 \caption{横向网格对 $1550\nm$ 处双输入结果的影响}\label{tab:grid}
 \begin{tabular}{lrrrrrr}\toprule
 输入 & 步长上限（nm） & $P_t/P_i$（\%） & $P_s/P_i$（\%） & PCE（\%） & ER（dB） & IL（dB）\\\midrule
