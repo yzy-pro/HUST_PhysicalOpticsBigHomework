@@ -80,3 +80,14 @@ python shortlist.py --base-only
 python shortlist.py --freeze
 python shortlist.py
 ```
+
+## 旧前沿的三维复核
+
+[第一批逐点功率](vertical_band.csv) · [六个工程的网格和配置](vertical_runs.json) · [最差值和达标数](vertical_summary.csv)
+
+15 × 15 × 20 nm 的三维网格下，V 工况中 E、T、I 的最低 ER 依次为 17.759、17.716、16.036 dB，都在 1530 nm 的 TE 输入。最大 IL 依次为 0.1672、0.1676、0.1630 dB，都在 1530 nm 的 TM 输入。每组 72 个点均未达到 ER > 20 dB，不能从低 IL 推断偏振纯度合格。E 和 T 在该档网格仅相差 0.043 dB，无充分依据认定两者存在稳定的性能差异。
+
+```powershell
+python archive.py vertical --from-runs E:V:15 T:V:15 I:V:15
+python archive.py vertical
+```
