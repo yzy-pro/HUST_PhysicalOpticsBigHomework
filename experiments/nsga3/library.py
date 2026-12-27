@@ -11,7 +11,9 @@ from screen_transition import overlap
 CACHE=ROOT/'mode'
 CACHE.mkdir(exist_ok=True)
 W=[180,*range(155,79,-5)]
-C=[180,190,195,200,205,210]
+# The first search stopped at 210 nm.  The robust Pareto front repeatedly hit
+# that upper bound, so the next search keeps the old grid and adds 220/230 nm.
+C=[180,190,195,200,205,210,220,230]
 GEOMS=[('vertical',-2),('lateral',2),('same',0),('same',-2),('same',2),('both',-2),('both',2),('vertical',0),('lateral',0),('both',0),('vertical',2),('lateral',-2)]
 CASES=[(g,h,w) for w in (1530,1565,1550) for g,h in GEOMS]
 def path(g,h,w):
