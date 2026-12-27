@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from itertools import product
 
 import numpy as np
 import pandas as pd
@@ -174,7 +175,15 @@ def repair(raw):
 
 
 def search(
-    tab, seed, allowed, center_ids, seeds, size=N, gens=GENERATIONS, cores=CORES
+    tab,
+    seed,
+    allowed,
+    center_ids,
+    seeds,
+    size=N,
+    gens=GENERATIONS,
+    cores=CORES,
+    extra=(),
 ):
     rng = np.random.default_rng(seed)
     x = rng.integers(20, 151, size=(size, 6))
@@ -184,6 +193,8 @@ def search(
     x = repair(x)
     for i, key in enumerate(seeds):
         x[i] = encode(device(key), cores)
+    for i, point in enumerate(extra, len(seeds)):
+        x[i] = point
     y = evaluate(x, *tab)
     x, y, rank, dist = sort_pop(x, y, size)
     hist = []
@@ -332,12 +343,60 @@ def row(x, cores=CORES):
     ]
 
 
+def paired_starts(tab, allowed):
+    """Retain one ER leader per central pair, plus its nominally constrained counterpart."""
+    widths = [(140, 110, 80), (145, 110, 80), (150, 115, 80), (155, 120, 80)]
+    families = [f for f in allowed if FAMILIES[f][0] in widths]
+    lengths = np.array(
+        list(product([20, 30], [20, 40, 60], range(20, 151, 10), range(450, 571, 4)))
+    )
+    starts, rows = [], []
+    for i, (left, right) in enumerate(NARROW):
+        if not (left >= 225 and 145 <= right <= 165):
+            continue
+        points = np.vstack(
+            [
+                np.column_stack(
+                    (np.full(len(lengths), f), np.full(len(lengths), i), lengths)
+                )
+                for f in families
+            ]
+        )
+        y = evaluate(points, *tab)
+        masks = [
+            y[:, 1] <= 0.40,
+            (y[:, 1] <= 0.40) & (y[:, 3] >= 30) & (y[:, 4] <= 0.20),
+        ]
+        for guard, mask in enumerate(masks):
+            if mask.any():
+                idx = np.flatnonzero(mask)[y[mask, 0].argmax()]
+                starts.append(points[idx])
+                rows.append(
+                    [
+                        left,
+                        right,
+                        len(points),
+                        guard,
+                        int(mask.sum()),
+                        *row(points[idx], NARROW)[:8],
+                        *y[idx],
+                    ]
+                )
+    unique = np.unique(np.stack(starts), axis=0)
+    require(len(unique) + 5 < N, "insufficient random population")
+    return unique, rows
+
+
 def run(cases, pilot=False, cores=CORES):
     tab = tables(cases, cores)
     prefix = "narrow_" if cores == NARROW else ""
-    fronts_out, history, chosen = [], [], {}
+    fronts_out, history, chosen, records = [], [], {}, []
     for arm, (families, centers, seeds) in specs(cores).items():
         final = []
+        extra = []
+        if cores == NARROW and not pilot:
+            extra, rows = paired_starts(tab, families)
+            records.extend([[arm, *r] for r in rows])
         for seed in [0] if pilot else SEEDS:
             x, h = search(
                 tab,
@@ -347,6 +406,7 @@ def run(cases, pilot=False, cores=CORES):
                 seeds,
                 gens=35 if pilot else GENERATIONS,
                 cores=cores,
+                extra=extra,
             )
             final.append(x)
             history.extend([(arm, *r) for r in h])
@@ -391,6 +451,27 @@ def run(cases, pilot=False, cores=CORES):
     if pilot:
         return
     require(len(cases) == 36, "partial library")
+    if records:
+        pd.DataFrame(
+            records,
+            columns=[
+                "arm",
+                "left",
+                "right",
+                "tested",
+                "guard",
+                "eligible",
+                "w1",
+                "w2",
+                "w3",
+                "height",
+                "t1",
+                "t2",
+                "t3",
+                "core",
+                *METRICS,
+            ],
+        ).to_csv(HERE / "narrow_starts.csv", index=False)
     pd.concat(fronts_out).to_csv(HERE / f"{prefix}fronts.csv", index=False)
     pd.DataFrame(
         history,
