@@ -1,0 +1,66 @@
+{
+  "paired_guard": {
+    "widths": [
+      150,
+      115,
+      80
+    ],
+    "steps": [
+      400,
+      400,
+      1860
+    ],
+    "height": 180,
+    "core": 9680,
+    "left": 225,
+    "right": 165
+  },
+  "paired": {
+    "widths": [
+      145,
+      110,
+      80
+    ],
+    "steps": [
+      400,
+      400,
+      1000
+    ],
+    "height": 180,
+    "core": 9400,
+    "left": 240,
+    "right": 145
+  },
+  "paired_etch_guard": {
+    "widths": [
+      155,
+      120,
+      80
+    ],
+    "steps": [
+      400,
+      460,
+      2020
+    ],
+    "height": 155,
+    "core": 9000,
+    "left": 225,
+    "right": 165
+  },
+  "paired_etch": {
+    "widths": [
+      155,
+      120,
+      80
+    ],
+    "steps": [
+      400,
+      460,
+      1020
+    ],
+    "height": 155,
+    "core": 9360,
+    "left": 235,
+    "right": 152
+  }
+}
