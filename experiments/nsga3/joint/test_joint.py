@@ -1,0 +1,125 @@
+"""Regression tests with synthetic modal matrices. Commercial software is not required."""
+
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from checks import BAND, verify
+from geometry import ERRORS, Device, device
+from optimize import (
+    CORES,
+    FAMILIES,
+    STAIRS,
+    decode,
+    direct,
+    encode,
+    evaluate,
+    indices,
+    powers,
+    repair,
+)
+
+
+class JointStudy(unittest.TestCase):
+    def test_layout(self):
+        for d in [device(k) for k in ("E", "T", "I", "B", "R", "S130", "S135")] + [
+            Device((150, 115, 80), (540, 880, 1040), 150, 11360, 210, 230)
+        ]:
+            self.assertEqual(decode(encode(d)), d)
+            for error in ERRORS.values():
+                dh, gx, gy = error
+                boxes = d.boxes(error)
+                self.assertAlmostEqual(boxes["wire1"][1] + gx, boxes["wire3"][0])
+                self.assertEqual(boxes["wire1"][2] - boxes["wire2"][3], gy)
+                self.assertEqual(boxes["wire1"][3] - boxes["wire1"][2], 180 + dh)
+                for end, sign in [("in", -1), ("out", 1)]:
+                    edge = d.length / 2
+                    for i, (width, length) in enumerate(
+                        zip(d.widths, d.steps, strict=True)
+                    ):
+                        x, x2, y, y2, lo, hi = boxes[f"step_{end}_{i}"]
+                        self.assertEqual(
+                            (x, x2 - x, y, y2 - y),
+                            (gx / 2, width, 180 + gy, d.height + dh),
+                        )
+                        self.assertEqual(
+                            sorted([sign * lo, sign * hi]), [edge - length, edge]
+                        )
+                        edge -= length
+                    self.assertAlmostEqual(edge, d.core / 2)
+                    for name, box in boxes.items():
+                        if name.endswith("_in") or name.startswith("step_in"):
+                            other = boxes[name.replace("_in", "_out")]
+                            self.assertEqual(box, (*other[:4], -other[5], -other[4]))
+
+    def test_projection(self):
+        rng = np.random.default_rng(4)
+        m = len(STAIRS) + 1
+        n = rng.uniform(1.6, 1.8, (m + len(CORES), 2))
+        beta = -2 * np.pi * (n[:, 0] - n[:, 1]) / 1550
+        links = np.zeros((len(n), m, 2, 2), complex)
+        ids = indices()
+        for i in range(1, len(n)):
+            for j in range(m):
+                if (
+                    (i < m and j == 0)
+                    or i >= m
+                    or (i < m and j > 0 and STAIRS[j - 1][0] > STAIRS[i - 1][0])
+                ):
+                    z = rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+                    links[i, j] = np.linalg.qr(z)[0] * 0.97
+        points = rng.integers(-100, 940, size=(len(FAMILIES), 6))
+        points[:, 0] = np.arange(len(FAMILIES))
+        points[:, 1] %= len(CORES)
+        points = repair(points)
+        scores = evaluate(points, links[None], beta[None], np.array([True]), *ids)
+        for x, score in zip(points, scores, strict=True):
+            d = decode(x)
+            np.testing.assert_array_equal(x, encode(d))
+            p = direct(d, links, n, 1550, STAIRS, CORES)
+            alt = np.array(powers(x, links, beta, *ids)).reshape(2, 2).T
+            np.testing.assert_allclose(p, alt, atol=1e-12, rtol=0)
+            t = p[[1, 0], [0, 1]]
+            expected = [
+                10 * np.log10((t / p.diagonal()).min()),
+                -10 * np.log10(p.sum(axis=0).min()),
+                t.min(),
+            ]
+            np.testing.assert_allclose(score, expected * 2, atol=1e-10, rtol=0)
+
+    def test_bad_port_data(self):
+        d = pd.DataFrame(
+            {
+                "lambda_nm": BAND,
+                "incident": 1.0,
+                "input_leak": 0.001,
+                "reflected": 0.001,
+                "target": 0.95,
+                "residual": 0.01,
+                "net_flux": 0.985,
+                "pce": 0.95 / 0.96,
+                "il_db": -10 * np.log10(0.96),
+                "er_db": 10 * np.log10(95),
+                "status": 2,
+            }
+        )
+        for side in ("in", "out"):
+            d[side + "planeTE_TE_fraction"] = 0.98
+            d[side + "planeTM_TE_fraction"] = 0.02
+        verify(d, BAND)
+        for col, value in [
+            ("status", 1),
+            ("reflected", 0.2),
+            ("er_db", 30),
+            ("pce", 0.999),
+            ("incident", -1),
+            ("outplaneTM_TE_fraction", 0.45),
+            ("lambda_nm", 1550),
+        ]:
+            with self.assertRaises((ValueError, AssertionError)):
+                verify(d.assign(**{col: value}), BAND)
+
+
+if __name__ == "__main__":
+    unittest.main()
