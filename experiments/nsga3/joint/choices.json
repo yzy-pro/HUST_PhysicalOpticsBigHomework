@@ -1,0 +1,142 @@
+{
+  "single": {
+    "widths": [
+      125
+    ],
+    "steps": [
+      960
+    ],
+    "height": 125,
+    "core": 17500,
+    "left": 180,
+    "right": 180
+  },
+  "flat_guard": {
+    "widths": [
+      150,
+      115,
+      80
+    ],
+    "steps": [
+      420,
+      1520,
+      3000
+    ],
+    "height": 180,
+    "core": 9000,
+    "left": 210,
+    "right": 180
+  },
+  "flat": {
+    "widths": [
+      145,
+      105,
+      80
+    ],
+    "steps": [
+      400,
+      1380,
+      3000
+    ],
+    "height": 180,
+    "core": 9120,
+    "left": 210,
+    "right": 180
+  },
+  "etched_guard": {
+    "widths": [
+      155,
+      120,
+      80
+    ],
+    "steps": [
+      400,
+      400,
+      3000
+    ],
+    "height": 155,
+    "core": 10040,
+    "left": 200,
+    "right": 180
+  },
+  "etched": {
+    "widths": [
+      155,
+      115,
+      80
+    ],
+    "steps": [
+      420,
+      400,
+      3000
+    ],
+    "height": 155,
+    "core": 10080,
+    "left": 200,
+    "right": 180
+  },
+  "wide_guard": {
+    "widths": [
+      150,
+      115,
+      80
+    ],
+    "steps": [
+      500,
+      1480,
+      3000
+    ],
+    "height": 180,
+    "core": 9000,
+    "left": 210,
+    "right": 180
+  },
+  "wide": {
+    "widths": [
+      140,
+      105,
+      80
+    ],
+    "steps": [
+      500,
+      1300,
+      2980
+    ],
+    "height": 180,
+    "core": 9040,
+    "left": 210,
+    "right": 180
+  },
+  "joint_guard": {
+    "widths": [
+      155,
+      120,
+      80
+    ],
+    "steps": [
+      420,
+      400,
+      3000
+    ],
+    "height": 155,
+    "core": 10000,
+    "left": 200,
+    "right": 180
+  },
+  "joint": {
+    "widths": [
+      155,
+      120,
+      80
+    ],
+    "steps": [
+      460,
+      400,
+      3000
+    ],
+    "height": 155,
+    "core": 10080,
+    "left": 200,
+    "right": 180
+  }
+}
