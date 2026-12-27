@@ -142,3 +142,15 @@ python propagate.py P:V:10 Q:V:10 P:X:10 Q:X:10 P:N:10 Q:N:10
 ```
 
 T 的[标称与 X 三维数据](power_control_band.csv)、[实际配置](power_control_runs.json)和[统计值](power_control_summary.csv)也已归档。15 nm 横向网格下标称最低 ER 为 34.301 dB，最大 IL 为 0.1666 dB，严格条件通过 72/72 点。X 下最低 ER 为 17.918 dB（1565 nm、TM），最大 IL 为 0.1707 dB，基本条件通过 0/72 点。T 的 X 工况最差点位于长波端，只取 1530 nm 会遗漏该极值。原始工程复算命令为 `python archive.py power_control --from-runs T:N:15 T:X:15`。
+
+## 三维初筛小结
+
+I 的[标称与 X 逐点功率](il_control_band.csv)、[实际配置](il_control_runs.json)和[汇总](il_control_summary.csv)可由 `python archive.py il_control --from-runs I:N:15 I:X:15` 重建。三个前沿极值结构共 18 个 FDTD 工程，统一使用 15 × 15 × 20 nm 网格上限。每种工况为 36 个波长、双输入，共 72 点。
+
+| 结构 | N 最低 ER / dB | V 最低 ER / dB | X 最低 ER / dB | 三工况最大 IL / dB | 基本 / 严格通过点（共 216） |
+|---|---:|---:|---:|---:|---:|
+| E | 36.175 | 17.759 | 17.625 | 0.1691 | 72 / 72 |
+| T | 34.301 | 17.716 | 17.918 | 0.1707 | 72 / 72 |
+| I | 22.835 | 16.036 | 16.772 | 0.1630 | 72 / 0 |
+
+按 V、X 较小值比较，T 比 E 仅高 0.091 dB。三种结构在两种联合误差下分别为 0/144 个点通过基本条件。I 的最大损耗最小，但标称 ER 也低于另外两种，最差目标模功率占比仅 94.212%。
