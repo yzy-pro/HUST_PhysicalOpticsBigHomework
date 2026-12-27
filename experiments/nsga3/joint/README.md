@@ -140,3 +140,5 @@ python propagate.py P:V:15 Q:V:15 P:X:15 Q:X:15 P:N:15 Q:N:15
 python propagate.py P:V:12 Q:V:12 P:X:12 Q:X:12 P:N:12 Q:N:12
 python propagate.py P:V:10 Q:V:10 P:X:10 Q:X:10 P:N:10 Q:N:10
 ```
+
+T 的[标称与 X 三维数据](power_control_band.csv)、[实际配置](power_control_runs.json)和[统计值](power_control_summary.csv)也已归档。15 nm 横向网格下标称最低 ER 为 34.301 dB，最大 IL 为 0.1666 dB，严格条件通过 72/72 点。X 下最低 ER 为 17.918 dB（1565 nm、TM），最大 IL 为 0.1707 dB，基本条件通过 0/72 点。T 的 X 工况最差点位于长波端，只取 1530 nm 会遗漏该极值。原始工程复算命令为 `python archive.py power_control --from-runs T:N:15 T:X:15`。
