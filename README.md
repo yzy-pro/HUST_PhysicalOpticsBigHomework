@@ -4,6 +4,8 @@
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
 
+[固定高度三台阶优化实验](experiments/nsga3/README.md) · [三维对比图](experiments/nsga3/results.png) · [逐点功率](experiments/nsga3/C_band.csv)。新增 NSGA-II 宽度与长度联合搜索。B 在双槽 50 nm、三档上层厚度的 48 个采样点均达标，膜厚减小与层间槽增宽各 2 nm 时未通过消光比门槛。
+
 ## 1. 从项目根目录复算（PowerShell）
 
 实测 Windows、工作区 CPython 3.14.7、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2；图中文字使用 Microsoft YaHei，也支持 Noto Sans CJK SC、黑体或宋体。本节中的独立计算不需要 Lumerical；第 5 节的商业求解器另需授权。

@@ -1,0 +1,6 @@
+/mode/
+/holdout/
+/runs/
+/data/*.fsp
+/data/*.log
+/data/*/
