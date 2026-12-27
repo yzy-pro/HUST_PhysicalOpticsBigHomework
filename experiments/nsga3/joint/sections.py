@@ -3,6 +3,7 @@
 All cross sections belonging to a case use a single mesh. Coordinates in nm.
 """
 
+import argparse
 import sys
 from itertools import combinations, product
 from pathlib import Path
@@ -26,7 +27,12 @@ STAIRS = sorted(
 )
 # (upper left width, lower right width). First include the old family.
 CORES = [(w, 180) for w in C] + list(product(C, [190, 200, 210, 220, 230]))
-PORT = (180, 180)
+# Paired narrowing of the bottom-right wire compensates the widened upper-left.
+# Keep all old references available for side-by-side checks on the new runs.
+NARROW = [(w, 180) for w in C] + list(
+    product([210, 220, 225, 230, 235, 240], range(140, 180, 5))
+)
+NARROW += [(w, r) for w in (225, 230, 235, 240) for r in (148, 152, 158, 162)]
 CACHE = BASE / "mode" / "joint"
 GRID = 540
 
@@ -161,6 +167,29 @@ def generate(jobs, stairs=STAIRS, cores=CORES, step=4):
 
 
 if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--narrow", action="store_true", help="separate paired-width library"
+    )
+    cli.add_argument(
+        "--pilot", action="store_true", help="three 1530 nm cases with a reduced grid"
+    )
+    args = cli.parse_args()
+    if args.pilot:
+        points = [gaps(q) for q in CASES[:3]]
+        generate(
+            [(CACHE / "pilot" / filename(p).name, p) for p in points],
+            [(w, 180) for w in W[1:]] + [(a, a) for a in (130, 135, 145, 155)],
+            list(product([210, 220, 230], range(145, 181, 5))),
+        )
+        sys.exit(0)
     order = sorted(CASES, key=lambda q: (q[:2] not in CASES[:3], q[2], CASES.index(q)))
-    print(len(STAIRS), "stairs,", len(CORES), "cores", flush=True)
-    generate([(filename(gaps(c)), gaps(c)) for c in order])
+    cores = NARROW if args.narrow else CORES
+    print(len(STAIRS), "stairs,", len(cores), "cores", flush=True)
+    folder = CACHE / "narrow" if args.narrow else CACHE
+    if args.narrow:
+        order = sorted(
+            CASES,
+            key=lambda q: (q[:2] not in CASES[:3], q[2] == 1550, q[2], CASES.index(q)),
+        )
+    generate([(folder / filename(gaps(c)).name, gaps(c)) for c in order], STAIRS, cores)

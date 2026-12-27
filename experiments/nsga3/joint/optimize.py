@@ -9,7 +9,17 @@ from numba import njit
 
 from checks import require
 from geometry import HERE, Device, device
-from sections import CASES, CORES, SQUARES, STAIRS, TRIPLES, filename, gaps, validate
+from sections import (
+    CASES,
+    CORES,
+    NARROW,
+    SQUARES,
+    STAIRS,
+    TRIPLES,
+    filename,
+    gaps,
+    validate,
+)
 
 # isort: split
 from search import fronts, sort_pop
@@ -27,11 +37,11 @@ GENERATIONS = 120
 SEEDS = range(4)
 
 
-def encode(d):
+def encode(d, cores=CORES):
     return np.array(
         [
             FAMILIES.index((d.widths, d.height)),
-            CORES.index((d.left, d.right)),
+            cores.index((d.left, d.right)),
             *(t // 20 for t in d.steps),
             *([0] * (3 - len(d.steps))),
             d.core // 20,
@@ -39,14 +49,14 @@ def encode(d):
     )
 
 
-def decode(x):
+def decode(x, cores=CORES):
     widths, height = FAMILIES[x[0]]
     return Device(
         widths,
         tuple(int(t * 20) for t in x[2 : 2 + len(widths)]),
         height,
         int(x[5] * 20),
-        *CORES[x[1]],
+        *cores[x[1]],
     )
 
 
@@ -57,16 +67,21 @@ def indices(stairs=STAIRS, cores=CORES):
     return ret, np.arange(len(cores)) + 1 + len(stairs)
 
 
-def tables(cases=CASES):
+def cache_file(pt, cores):
+    path = filename(pt)
+    return path.parent / "narrow" / path.name if cores == NARROW else path
+
+
+def tables(cases=CASES, cores=CORES):
     n, o, nominal = [], [], []
     for case in cases:
         pt = gaps(case)
-        with np.load(filename(pt)) as f:
-            validate(f, pt, STAIRS, CORES, 4)
+        with np.load(cache_file(pt, cores)) as f:
+            validate(f, pt, STAIRS, cores, 4)
             n.append(-2 * np.pi * (f["n"][:, 0] - f["n"][:, 1]) / pt[-1])
             o.append(f["links"])
             nominal.append(case[:2] == ("same", 0))
-    return np.stack(o), np.stack(n), np.array(nominal), *indices()
+    return np.stack(o), np.stack(n), np.array(nominal), *indices(cores=cores)
 
 
 @njit
@@ -158,7 +173,9 @@ def repair(raw):
     return x
 
 
-def search(tab, seed, allowed, center_ids, seeds, size=N, gens=GENERATIONS):
+def search(
+    tab, seed, allowed, center_ids, seeds, size=N, gens=GENERATIONS, cores=CORES
+):
     rng = np.random.default_rng(seed)
     x = rng.integers(20, 151, size=(size, 6))
     x[:, 0] = rng.choice(allowed, size)
@@ -166,7 +183,7 @@ def search(tab, seed, allowed, center_ids, seeds, size=N, gens=GENERATIONS):
     x[:, 5] = rng.integers(450, 876, size)
     x = repair(x)
     for i, key in enumerate(seeds):
-        x[i] = encode(device(key))
+        x[i] = encode(device(key), cores)
     y = evaluate(x, *tab)
     x, y, rank, dist = sort_pop(x, y, size)
     hist = []
@@ -226,17 +243,22 @@ def direct(d, links, n, wl, stairs, cores):
     return abs(res) ** 2
 
 
-def details(devices, cases=CASES):
+def details(devices, cases=CASES, cores=CORES):
     rows = []
-    ids = indices()
+    ids = indices(cores=cores)
     for case in cases:
         dh, gx, gy, wl = pt = gaps(case)
-        with np.load(filename(pt)) as f:
+        with np.load(cache_file(pt, cores)) as f:
+            validate(f, pt, STAIRS, cores, 4)
             n, links = f["n"], f["links"]
             beta = -2 * np.pi * (n[:, 0] - n[:, 1]) / wl
             for key, d in devices.items():
-                p = direct(d, links, n, wl, STAIRS, CORES)
-                alt = np.array(powers(encode(d), links, beta, *ids)).reshape(2, 2).T
+                p = direct(d, links, n, wl, STAIRS, cores)
+                alt = (
+                    np.array(powers(encode(d, cores), links, beta, *ids))
+                    .reshape(2, 2)
+                    .T
+                )
                 np.testing.assert_allclose(p, alt, atol=1e-11, rtol=0)
                 for i, pol in enumerate(("TE", "TM")):
                     t, s = p[1 - i, i], p[i, i]
@@ -273,13 +295,18 @@ def details(devices, cases=CASES):
     )
 
 
-def specs():
+def specs(cores=CORES):
     split = len(SQUARES)
     end = split + len(TRIPLES)
     flat = np.arange(split, end)
     hybrid = np.arange(end, len(FAMILIES))
-    all_cores = np.arange(len(CORES))
-    old_cores = [i for i, (_, r) in enumerate(CORES) if r == 180]
+    all_cores = np.arange(len(cores))
+    old_cores = [i for i, (_, r) in enumerate(cores) if r == 180]
+    if cores == NARROW:
+        return {
+            "paired": (flat, all_cores, ["E", "I", "T", "R", "B"]),
+            "paired_etch": (hybrid, all_cores, []),
+        }
     # Separate arms prevent a potentially useful structure being lost from the combined front.
     return {
         "single": (np.arange(split), all_cores, ["S130", "S135"]),
@@ -290,8 +317,8 @@ def specs():
     }
 
 
-def row(x):
-    d = decode(x)
+def row(x, cores=CORES):
+    d = decode(x, cores)
     return [
         *d.widths,
         *([0] * (3 - len(d.steps))),
@@ -305,14 +332,21 @@ def row(x):
     ]
 
 
-def run(cases, pilot=False):
-    tab = tables(cases)
+def run(cases, pilot=False, cores=CORES):
+    tab = tables(cases, cores)
+    prefix = "narrow_" if cores == NARROW else ""
     fronts_out, history, chosen = [], [], {}
-    for arm, (families, centers, seeds) in specs().items():
+    for arm, (families, centers, seeds) in specs(cores).items():
         final = []
         for seed in [0] if pilot else SEEDS:
             x, h = search(
-                tab, seed, families, centers, seeds, gens=35 if pilot else GENERATIONS
+                tab,
+                seed,
+                families,
+                centers,
+                seeds,
+                gens=35 if pilot else GENERATIONS,
+                cores=cores,
             )
             final.append(x)
             history.extend([(arm, *r) for r in h])
@@ -322,7 +356,7 @@ def run(cases, pilot=False):
         order = np.lexsort((-y[f, 2], y[f, 1], -y[f, 0]))
         x, y = x[f][order], y[f][order]
         df = pd.DataFrame(
-            [row(v) for v in x],
+            [row(v, cores) for v in x],
             columns=[
                 "w1",
                 "w2",
@@ -345,10 +379,10 @@ def run(cases, pilot=False):
         if valid.any():
             idx = np.flatnonzero(valid)[0]
             print("nominal guard", idx, y[idx].round(5), flush=True)
-            chosen[arm + "_guard"] = decode(x[idx])
-        chosen[arm] = decode(x[0])
+            chosen[arm + "_guard"] = decode(x[idx], cores)
+        chosen[arm] = decode(x[0], cores)
     ref = {key: device(key) for key in ("S130", "S135", "B", "R", "E", "I", "T")}
-    detail = details({**ref, **chosen}, cases)
+    detail = details({**ref, **chosen}, cases, cores)
     print(
         detail.groupby("design")
         .agg({"er_db": "min", "il_db": "max", "target": "min"})
@@ -357,7 +391,7 @@ def run(cases, pilot=False):
     if pilot:
         return
     require(len(cases) == 36, "partial library")
-    pd.concat(fronts_out).to_csv(HERE / "fronts.csv", index=False)
+    pd.concat(fronts_out).to_csv(HERE / f"{prefix}fronts.csv", index=False)
     pd.DataFrame(
         history,
         columns=[
@@ -370,9 +404,9 @@ def run(cases, pilot=False):
             "il_best",
             "target_best",
         ],
-    ).to_csv(HERE / "history.csv", index=False)
-    detail.to_csv(HERE / "mode_band.csv", index=False)
-    (HERE / "choices.json").write_text(
+    ).to_csv(HERE / f"{prefix}history.csv", index=False)
+    detail.to_csv(HERE / f"{prefix}mode_band.csv", index=False)
+    (HERE / f"{prefix}choices.json").write_text(
         json.dumps({k: d.as_json() for k, d in chosen.items()}, indent=2) + "\n"
     )
 
@@ -384,7 +418,14 @@ if __name__ == "__main__":
         action="store_true",
         help="short check using only available cases, no exports",
     )
-    pilot = cli.parse_args().pilot
-    available = [c for c in CASES if filename(gaps(c)).exists()] if pilot else CASES
+    cli.add_argument(
+        "--narrow", action="store_true", help="use the paired-width library"
+    )
+    opts = cli.parse_args()
+    pilot = opts.pilot
+    grid = NARROW if opts.narrow else CORES
+    available = (
+        [c for c in CASES if cache_file(gaps(c), grid).exists()] if pilot else CASES
+    )
     require(any(q[:2] == ("same", 0) for q in available), "need a nominal case")
-    run(available, pilot)
+    run(available, pilot, grid)

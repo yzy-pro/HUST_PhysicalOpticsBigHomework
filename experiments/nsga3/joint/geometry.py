@@ -54,7 +54,7 @@ class Device:
             9000 <= self.core and self.core % 20 == 0 and self.length <= 22000, "length"
         )
         require(
-            180 <= min(self.left, self.right) <= max(self.left, self.right) <= 230,
+            180 <= self.left <= 240 and 140 <= self.right <= 230,
             "core widths",
         )
 

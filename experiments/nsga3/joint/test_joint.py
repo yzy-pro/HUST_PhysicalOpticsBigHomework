@@ -22,6 +22,26 @@ from optimize import (
 
 
 class JointStudy(unittest.TestCase):
+    def test_compensated_widths(self):
+        from sections import NARROW
+        from tolerance import conditions
+
+        self.assertEqual(len(NARROW), len(set(NARROW)))
+        self.assertEqual(len(set(conditions(4))), 45)
+        self.assertEqual(len(set(conditions(2))), 17)
+        for left, right in NARROW:
+            d = Device((150, 115, 80), (580, 400, 2000), 180, 9200, left, right)
+            self.assertEqual(decode(encode(d, NARROW), NARROW), d)
+            for error in (ERRORS["V"], ERRORS["X"]):
+                x = error[1] / 2
+                b = d.boxes(error)
+                self.assertEqual(b["wire3"][:2], (x, x + right))
+                self.assertEqual(b["wire1"][:2], (-x - left, -x))
+                if right != 180:
+                    self.assertEqual(b["wire3_in"][:2], (x, x + 180))
+                    self.assertEqual(b["wire3_in"][5], b["wire3"][4])
+                    self.assertEqual(b["wire3_out"][4], b["wire3"][5])
+
     def test_layout(self):
         for d in [device(k) for k in ("E", "T", "I", "B", "R", "S130", "S135")] + [
             Device((150, 115, 80), (540, 880, 1040), 150, 11360, 210, 230)
