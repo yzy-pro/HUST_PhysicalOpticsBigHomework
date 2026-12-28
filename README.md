@@ -1,5 +1,7 @@
 # 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
+[研究交接日志（2026-12-28）](HANDOFF.md) 汇总三维验证、加工限制、原始文件位置和待算清单。
+
 [固定高度三级工艺筛查](experiments/nsga3/joint/process.md) · [三维结果](experiments/nsga3/joint/process_fdtd.csv) · [版图检查](experiments/nsga3/joint/mask_check.csv)。新增 H 三档网格、P 细网格和 W 宽槽三维验证。P、H 的 50 nm 横向槽未通过所选间距初筛，W 的 80 nm 双槽未满足光学要求。报告第 3.10 节及答辩第 13、14 页给出工艺限制。当前没有获准流片的设计。
 
 [LaTeX 报告（个人信息待填）](report/main.pdf) · [Beamer 答辩放映版](slides/defense.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
