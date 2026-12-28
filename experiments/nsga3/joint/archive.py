@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from itertools import product
 
 import pandas as pd
 
@@ -104,11 +105,34 @@ def combined():
     return d, s
 
 
+def pending(summary):
+    """Return unarchived dual-input groups, independent of local solver files."""
+    archived = set(summary[KEY].itertuples(index=False, name=None))
+    return [
+        f"{design}:{case}:{xy}"
+        for design, xy, case in product("PQHG", (15, 12, 10), "VXN")
+        if (design, case, xy) not in archived
+    ]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name", nargs="?", help="all archives when omitted")
     parser.add_argument("--from-runs", metavar="KEY:CASE:XY", nargs="+")
+    parser.add_argument(
+        "--pending", action="store_true", help="list unarchived P/Q/H/G groups offline"
+    )
     opts = parser.parse_args()
+    if opts.pending:
+        if opts.name or opts.from_runs:
+            parser.error("--pending checks all archives and cannot export runs")
+        _, summary = combined()
+        remaining = pending(summary)
+        print(f"Unarchived: {len(remaining)} groups, {len(remaining) * len(POLS)} jobs")
+        for design in "PQHG":
+            tasks = [k for k in remaining if k.startswith(design + ":")]
+            print(f"{design} |", " ".join(tasks) or "complete")
+        raise SystemExit(0)
     if opts.from_runs and not opts.name:
         parser.error("use the archive name before --from-runs")
     _, summary = (

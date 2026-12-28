@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -18,7 +19,6 @@ import lumerical_fdtd as fd
 from lum_geometry import API, P
 
 OUTPUT = BASE / "runs" / "joint"
-ENGINE = API.parents[1] / "bin" / "fdtd-engine.exe"
 SPECTRUM = np.arange(1525, 1576)
 DZ = 20
 SETTINGS = {
@@ -151,7 +151,7 @@ def check_metadata(meta, spec):
     )
 
 
-def run(app, spec, dry):
+def run(app, spec, dry, engine):
     name = label(spec)
     d = device(spec["design"])
     args = (d, tuple(spec["error"]), spec["pol"], spec["xy"])
@@ -185,7 +185,7 @@ def run(app, spec, dry):
         configure(app, *args)
         app.save(str(fsp))
         subprocess.run(
-            [str(ENGINE), "-t", "4", str(fsp)],
+            [str(engine), "-t", "4", str(fsp)],
             cwd=OUTPUT,
             creationflags=subprocess.CREATE_NO_WINDOW,
             timeout=10800,
@@ -215,15 +215,28 @@ def jobs(args):
             yield job(name, case, int(step), p)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--api", type=Path, default=API, help="Lumerical api/python directory"
+    )
     parser.add_argument(
         "--dry", action="store_true", help="create and check layouts in CAD only"
     )
     parser.add_argument("cases", nargs="+", metavar="KEY:CASE:XY[:POL]")
-    opts = parser.parse_args()
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    opts = parser.parse_args(argv)
     requests = list(jobs(opts.cases))
-    with start("FDTD") as a:
+    api = opts.api.resolve()
+    if not (api / "lumapi.py").is_file():
+        parser.error("Pass the directory containing lumapi.py with --api")
+    engine = api.parent.parent / "bin" / "fdtd-engine.exe"
+    if not opts.dry and not engine.is_file():
+        parser.error(f"FDTD engine not found: {engine}")
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    with start("FDTD", api) as a:
         for request in requests:
-            run(a, request, opts.dry)
+            run(a, request, opts.dry, engine)
+
+
+if __name__ == "__main__":
+    main()

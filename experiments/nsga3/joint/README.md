@@ -354,4 +354,35 @@ P 的最低 ER 在 V 随 15 → 12 → 10 nm 从 20.967 降到 20.750、20.243 d
 
 Git 内有固定几何、逐点功率、工程元数据和汇总。原始 `.fsp`、日志及请求文件留在原机的 `experiments/nsga3/runs/joint/`。新克隆没有这些本地工程，`propagate.py` 只复用本地结果，直接照前面的整批复算命令会重跑已完成的项目。
 
-换机后在本目录先补 `python propagate.py Q:N:10`，再用独立的 `python archive.py finalists_d10_qn --from-runs Q:N:10`，避免与已入库的五组重复。用 `python archive.py` 检查所有批次，再运行 `python compare.py --export` 和 `python compare.py` 生成并核对 P、Q 三档比较。
+**第一步，在新克隆的仓库根目录离线检查。** 以下使用 Windows PowerShell 和 uv。已有可用的项目环境可跳过前两行。检查不启动 CAD 或求解器。
+
+```powershell
+uv venv --python 3.14 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+$py = (Resolve-Path .venv/Scripts/python.exe).Path
+Set-Location experiments/nsga3/joint
+& $py -m unittest discover -v
+& $py archive.py --pending
+```
+
+`--pending` 先校验 Git 归档，再列出 P、Q、H、G 尚未归档的双输入组合。停机时应显示 `19 groups, 38 jobs`，P 已齐，Q 仅缺 `Q:N:10`。它不检查本地正在运行或已算完但尚未归档的工程。若后来已补齐某组，以新清单为准。
+
+**第二步，仅在新设备上补 Q。** 沿用上面的 PowerShell 会话。原机使用 Lumerical 2025 R1（8.33.3999）和本地四线程 CPU。将 `$api` 改为新设备上含 `lumapi.py` 的实际目录，脚本从同一套安装的 `bin` 目录调用引擎。确认该机已有可用授权。预检 `--dry` 会打开 CAD 并检查布局，省略它才运行时域求解。
+
+```powershell
+$api = 'D:\Program Files\ANSYS Inc\v251\Lumerical\api\python'
+& $py propagate.py --api $api --dry Q:N:10
+if ($LASTEXITCODE) { throw 'Q layout check failed' }
+& $py propagate.py --api $api Q:N:10
+if ($LASTEXITCODE) { throw 'Q simulation incomplete' }
+& $py archive.py finalists_d10_qn --from-runs Q:N:10
+if ($LASTEXITCODE) { throw 'Q archive failed' }
+& $py archive.py --pending
+& $py compare.py --export
+if ($LASTEXITCODE) { throw 'Comparison failed' }
+& $py compare.py
+```
+
+`Q:N:10` 依次运行 TE、TM。两个工程都成功后，用独立批次 `finalists_d10_qn` 收录新增 72 点，保留原有的 `finalists_d10_partial`。此时 P、Q 应齐备，合计 36 个工程、1,296 点。若求解中断，在同一工作副本重试可复用已验证的单偏振结果。不要把仍在运行的工程同时交给第二个队列。
+
+**后续 H、G 可按网格分批。** 两种设计各取 V、X、N，每档共 12 个工程。例如首批用 `& $py propagate.py --api $api H:V:15 H:X:15 H:N:15 G:V:15 G:X:15 G:N:15`，成功后用 `& $py archive.py hg_d15 --from-runs H:V:15 H:X:15 H:N:15 G:V:15 G:X:15 G:N:15`。12、10 nm 同样另建 `hg_d12`、`hg_d10`，每批后用 `& $py archive.py --pending` 复核。H、G 部分入库时先不做跨网格比较，等四种设计都齐备后再运行 `compare.py --export`、`compare.py` 和 `figures.py fdtd`。

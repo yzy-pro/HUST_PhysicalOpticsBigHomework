@@ -22,6 +22,55 @@ from optimize import (
 
 
 class JointStudy(unittest.TestCase):
+    def test_handoff_groups(self):
+        from itertools import product
+
+        from archive import KEY, pending
+        from propagate import jobs, label
+
+        plan = pd.DataFrame(product("PQHG", "NVX", (15, 12, 10)), columns=KEY)
+        self.assertEqual(pending(plan), [])
+        initial = plan.query(
+            "design in ['P','Q'] and not (design=='Q' and case=='N' and xy==10)"
+        )
+        tasks = pending(initial)
+        self.assertEqual(tasks[0], "Q:N:10")
+        names = [label(j) for j in jobs(tasks)]
+        self.assertEqual(names[:2], ["Q_N_d10_TE", "Q_N_d10_TM"])
+        self.assertEqual(len(names), 38)
+        self.assertEqual(len(set(names)), 38)
+        self.assertEqual(sum(n.startswith("P_") for n in names), 0)
+        for key in "HG":
+            self.assertEqual(sum(n.startswith(key + "_") for n in names), 18)
+
+    def test_handoff_api(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        import propagate
+
+        # Mock both CAD and propagation. No solver or actual project is opened.
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve() / "Other installation"
+            api = root / "api" / "python"
+            engine = root / "bin" / "fdtd-engine.exe"
+            api.mkdir(parents=True)
+            engine.parent.mkdir()
+            (api / "lumapi.py").touch()
+            engine.touch()
+            with (
+                patch.object(propagate, "OUTPUT", root / "output"),
+                patch.object(propagate, "start") as start,
+                patch.object(propagate, "run") as run,
+            ):
+                propagate.main(["--api", str(api), "Q:N:10"])
+                start.assert_called_once_with("FDTD", api)
+                self.assertEqual(
+                    [(c.args[1]["pol"], *c.args[2:]) for c in run.call_args_list],
+                    [("TE", False, engine), ("TM", False, engine)],
+                )
+
     def test_intersection_and_coverage(self):
         from itertools import product
 
