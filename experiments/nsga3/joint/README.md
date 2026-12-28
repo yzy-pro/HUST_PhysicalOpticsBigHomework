@@ -277,3 +277,17 @@ P 唯一未过基本条件的点为 X、1565 nm、TM，较 15 nm 网格同点低
 python archive.py finalists_d12 --from-runs P:V:12 Q:V:12 P:X:12 Q:X:12 P:N:12 Q:N:12
 python archive.py finalists_d12
 ```
+
+### 端口基底对临界点的影响
+
+[逐波长重投影脚本](basis.py) · [双输入功率](basis_band.csv) · [与 1550 nm 固定基底配对的差异](basis_summary.csv)
+
+在 P、X、12 nm 的原有两个工程中，保留光源和已求解的三维场，在内存中用每个波长自己的 TE、TM 模式重新投影。为避免误用光源的 1400–1700 nm 范围，四个展开监视器均单独设为 1525–1575 nm 共 51 点。检查返回的模式波长与场采样一一对应、偏振标签一致，1550 nm 处与原始结果一致。原始工程不另存，统计范围仍取 1530–1565 nm。
+
+重投影后最低 ER 从 19.9651 降到 19.9544 dB，仍为 1565 nm、TM，最大 IL 从 0.2568 降到 0.2538 dB。72 个配对点的 ER、IL 最大绝对变化分别为 0.01072 和 0.00362 dB，基本与严格达标状态均未改变。此检查不能替代横向网格加密，也不计入独立三维仿真次数。
+
+```powershell
+python basis.py --project P:X:12
+python basis.py --export P:X:12
+python basis.py
+```

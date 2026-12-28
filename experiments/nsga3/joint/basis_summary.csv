@@ -1,0 +1,2 @@
+design,case,xy,min_er_db,er_db_wl,er_db_pol,min_pce,max_il_db,il_db_wl,il_db_pol,min_target,target_wl,target_pol,points,basic,strict,max_abs_delta_target,max_abs_delta_residual,max_abs_delta_er_db,max_abs_delta_il_db,max_abs_delta_pce,basic_flips,strict_flips
+P,X,12,19.95436136001484,1565,TM,0.9899954613221087,0.25383327753042073,1530,TM,0.9368159655143292,1565,TM,72,71,0,0.0008033676875029983,1.8655657855339014e-05,0.01071660977354938,0.0036156178293604013,2.4410594972268385e-05,0,0
