@@ -77,8 +77,9 @@ def solve(app, point, stairs, cores, step=4):
     fields = [[ports[i] for i in ids]]
     for v, step_type in [(s, True) for s in stairs] + [(c, False) for c in cores]:
         app.switchtolayout()
-        u, b = v
         if step_type:
+            u, b, *pair = v
+            left, right = pair or (180, 180)
             app.setnamed("wire4", "x max", (gx / 2 + u) * NM)
             app.setnamed("wire4", "y max", (180 + gy + b + dh) * NM)
             bounds = [
@@ -89,12 +90,21 @@ def solve(app, point, stairs, cores, step=4):
                 bounds, [gx / 2, 180 + gy, u, b + dh], atol=1e-6, rtol=0
             )
         else:
+            left, right = v
             app.setnamed("wire4", "enabled", 0)
-            app.setnamed("wire1", "x min", -(gx / 2 + u) * NM)
-            app.setnamed("wire3", "x max", (gx / 2 + b) * NM)
-            for i, width in [(1, u), (3, b)]:
+        if not step_type or len(v) == 4:
+            app.setnamed("wire1", "x min", -(gx / 2 + left) * NM)
+            app.setnamed("wire3", "x max", (gx / 2 + right) * NM)
+            for i, width in [(1, left), (3, right)]:
                 np.testing.assert_allclose(
                     app.getnamed(f"wire{i}", "x span") / NM, width, atol=1e-6, rtol=0
+                )
+                face = "x max" if i == 1 else "x min"
+                np.testing.assert_allclose(
+                    app.getnamed(f"wire{i}", face) / NM,
+                    -gx / 2 if i == 1 else gx / 2,
+                    rtol=0,
+                    atol=1e-6,
                 )
         n, _, f, grid, _ = extract(app)
         if not n[0] > n[1] > 1.444:
@@ -106,10 +116,10 @@ def solve(app, point, stairs, cores, step=4):
 
     # Only populate transitions used by the optimizer, never link two cores.
     links = np.zeros((len(ns), 1 + len(stairs), 2, 2), complex)
-    for j, (w, h) in enumerate(stairs, 1):
+    for j, (w, h, *_) in enumerate(stairs, 1):
         if w == h or (h == 180 and w >= 130):
             links[j, 0] = overlap(fields[j], fields[0], area)
-        for i, (wi, hi) in enumerate(stairs, 1):
+        for i, (wi, hi, *_) in enumerate(stairs, 1):
             if hi == h and wi - w >= 25:
                 links[j, i] = overlap(fields[j], fields[i], area)
         if w == h or w <= 105:

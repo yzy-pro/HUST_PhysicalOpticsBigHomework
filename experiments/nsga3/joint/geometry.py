@@ -24,6 +24,7 @@ ERRORS = {
 
 @dataclass(frozen=True)
 class Device:
+    min_core = 9000
     widths: tuple[int, ...]
     steps: tuple[int, ...]
     height: int
@@ -51,7 +52,8 @@ class Device:
             all(400 <= t <= 3000 and t % 20 == 0 for t in self.steps), "step length"
         )
         require(
-            9000 <= self.core and self.core % 20 == 0 and self.length <= 22000, "length"
+            self.min_core <= self.core and self.core % 20 == 0 and self.length <= 22000,
+            "length",
         )
         require(
             180 <= self.left <= 240 and 140 <= self.right <= 230,
@@ -113,6 +115,61 @@ class Device:
         return boxes
 
 
+@dataclass(frozen=True)
+class Graded(Device):
+    """Split the outer-edge changes among the same three full-height steps."""
+
+    min_core = 6000
+    left_steps: tuple[int, ...] = ()
+    right_steps: tuple[int, ...] = ()
+
+    def __post_init__(self):
+        super().__post_init__()
+        require(
+            len(self.widths) == len(self.left_steps) == len(self.right_steps) == 3,
+            "three coordinated steps required",
+        )
+        require(
+            self.height == 180 and self.left > 180 and self.right < 180, "graded core"
+        )
+        for vals, sign in [
+            (self.left_steps + (self.left,), 1),
+            (self.right_steps + (self.right,), -1),
+        ]:
+            require(
+                all(sign * (b - a) >= 0 for a, b in zip((180,) + vals, vals)),
+                "outer edges must be monotone",
+            )
+
+    @property
+    def stairs(self):
+        return [
+            (w, self.height, a, b)
+            for w, a, b in zip(
+                self.widths, self.left_steps, self.right_steps, strict=True
+            )
+        ]
+
+    def boxes(self, error):
+        boxes = super().boxes(error)
+        x = error[1] / 2
+        for end in ("in", "out"):
+            for wire, widths in [
+                ("wire1", self.left_steps),
+                ("wire3", self.right_steps),
+            ]:
+                name = f"{wire}_{end}"
+                # Base class extends the port to the core. End it at the first stair.
+                *xy, lo, hi = boxes[name]
+                side = self.length / 2
+                boxes[name] = (*xy, lo, -side) if end == "in" else (*xy, side, hi)
+                for k, w in enumerate(widths):
+                    z = boxes[f"step_{end}_{k}"][4:]
+                    bounds = (-x - w, -x) if wire == "wire1" else (x, x + w)
+                    boxes[f"{name}_{k}"] = (*bounds, *xy[2:], *z)
+        return boxes
+
+
 def device(key):
     if key in ("B", "R"):
         d = json.loads((BASE / f"{key}.json").read_text())
@@ -137,5 +194,7 @@ def device(key):
             int(r.core),
             int(r.width),
         )
-    cfg = json.loads((HERE / "selected.json").read_text())[key]
-    return Device(**{k: tuple(v) if isinstance(v, list) else v for k, v in cfg.items()})
+    filename = "selected.json" if key in ("P", "Q") else "graded_selected.json"
+    cfg = json.loads((HERE / filename).read_text())[key]
+    cls = Graded if "left_steps" in cfg else Device
+    return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in cfg.items()})

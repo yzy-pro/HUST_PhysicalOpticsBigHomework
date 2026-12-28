@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from checks import BAND, verify
-from geometry import ERRORS, Device, device
+from geometry import ERRORS, Device, Graded, device
 from optimize import (
     CORES,
     FAMILIES,
@@ -22,6 +22,45 @@ from optimize import (
 
 
 class JointStudy(unittest.TestCase):
+    def test_graded_cross_sections(self):
+        from dataclasses import replace
+
+        from graded_sections import CORES as pairs
+        from graded_sections import POINTS, STAGES
+
+        self.assertEqual(len(set(POINTS)), 36)
+        p = device("P")
+        d = Graded(**vars(p), left_steps=(190, 205, 230), right_steps=(180, 170, 150))
+        for stage, spec in zip(STAGES, d.stairs, strict=True):
+            self.assertIn(spec, stage)
+        self.assertIn((d.left, d.right), pairs)
+        for dh, gx, gy in ERRORS.values():
+            boxes = d.boxes((dh, gx, gy))
+            # Reconstruct all four Si footprints from z slices, independently of FDE.
+            z = [d.length / 2 + 4400, *d.edges()]
+            sections = [(180, 180, 180, 180), *d.stairs, (0, 180, d.left, d.right)]
+            for k, (w, _, a, b) in enumerate(sections):
+                x, y = gx / 2, 180 + gy
+                expected = [
+                    (-x - a, -x, y, y + 180 + dh),
+                    (-x - 180, -x, 0, 180),
+                    (x, x + b, 0, 180),
+                ]
+                if w:
+                    expected.append((x, x + w, y, y + 180 + dh))
+                lo, hi = z[k + 1] if w else 0, z[k]
+                for sign in (-1, 1):
+                    for coord in (lo + 1, hi - 1):
+                        plane = [
+                            v[:4] for v in boxes.values() if v[4] < sign * coord < v[5]
+                        ]
+                        self.assertCountEqual(plane, expected)
+        with self.assertRaises(ValueError):
+            replace(d, right_steps=(170, 180, 150))
+        with self.assertRaises(ValueError):
+            replace(p, core=8960)
+        self.assertEqual(replace(d, core=6000).length, 9600)
+
     def test_compensated_widths(self):
         from sections import NARROW
         from tolerance import conditions
