@@ -118,6 +118,36 @@ def audit(data, names, step):
     return summarize(data, ["design", "mesh", "dh", "gx", "gy"], WAVES)
 
 
+def read_sweep(names, step):
+    stem = "tolerance_" + "_".join(names) + f"_d{step}"
+    data = pd.read_csv(HERE / (stem + ".csv"))
+    result = audit(data, names, step)
+    pd.testing.assert_frame_equal(
+        result, pd.read_csv(HERE / (stem + "_summary.csv")), rtol=1e-9, atol=1e-10
+    )
+    return data, result
+
+
+def read_study(include_graded):
+    """Combine separately solved sweeps. Recheck the five common locations."""
+    frames = []
+    for step, names in [(4, ["P", "Q", "E", "B", "R", "S135"]), (2, ["P", "Q", "E"])]:
+        frames.append(read_sweep(names, step)[1])
+        if include_graded:
+            frames.append(read_sweep(["G"], step)[1])
+    d = pd.concat(frames, ignore_index=True)
+    keys = ["design", "dh", "gx", "gy"]
+    shared = (
+        d.loc[d.mesh == 4]
+        .astype(dict.fromkeys(keys[1:], float))
+        .merge(d.loc[d.mesh == 2], on=keys, validate="1:1", suffixes=("_4", "_2"))
+    )
+    require(len(shared) == 5 * (3 + int(include_graded)), "missing crossover points")
+    d["all_basic"] = d.basic == d.points
+    d["all_strict"] = d.strict == d.points
+    return d
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("designs", nargs="+")
@@ -132,8 +162,7 @@ if __name__ == "__main__":
         result = audit(d, opts.designs, opts.mesh)
         d.to_csv(csv, index=False)
         result.to_csv(stats, index=False)
-    result = audit(pd.read_csv(csv), opts.designs, opts.mesh)
-    pd.testing.assert_frame_equal(result, pd.read_csv(stats))
+    _, result = read_sweep(opts.designs, opts.mesh)
     print(
         result.groupby("design").agg(
             {

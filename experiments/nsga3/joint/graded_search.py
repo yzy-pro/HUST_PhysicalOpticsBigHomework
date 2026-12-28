@@ -1,6 +1,7 @@
 """Deterministic length refinement for the 6,624 monotone three-step profiles."""
 
 import argparse
+import json
 from dataclasses import replace
 from itertools import product
 
@@ -280,7 +281,16 @@ def run(mode):
                 )
             else:
                 values.to_csv(outfile, index=False)
-    check_archive()
+    devices, _ = check_archive()
+    cfg = HERE / "graded_selected.json"
+    chosen = {"G": devices["G"].as_json()}
+    if mode == "freeze" and not cfg.exists():
+        cfg.write_text(json.dumps(chosen, indent=2) + "\n")
+    if cfg.exists():
+        require(
+            json.loads(cfg.read_text()) == chosen and device("G") == devices["G"],
+            "graded geometry changed",
+        )
 
 
 def check_archive():
@@ -323,6 +333,9 @@ def check_archive():
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
-        "mode", choices=["coarse", "search", "verify"], default="verify", nargs="?"
+        "mode",
+        choices=["coarse", "search", "verify", "freeze"],
+        default="verify",
+        nargs="?",
     )
     run(cli.parse_args().mode)
