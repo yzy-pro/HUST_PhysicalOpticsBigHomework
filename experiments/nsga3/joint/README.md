@@ -231,3 +231,9 @@ python graded_search.py coarse
 python graded_search.py search
 python graded_search.py verify
 ```
+
+### 在相同采样点比较网格、结构与方法
+
+[逐点比较脚本](compare.py)按几何、加工偏差、输入和波长对齐。MODE 与 FDTD 对照只取共同的 1530、1550、1565 nm，分别取 6 点极值。三维网格和结构差值使用全部 36 个波长，每行统计 72 个配对差值的范围与正负计数，方向为 a − b。先配对后相减与分别取极值后相减含义不同。
+
+区间表要求同一波长的两种输入同时通过。NVX 再取三个工况交集，all 再取三档横向网格交集。只要有一个输入或工况失效就断开区间。点数给出在 1 nm 采样网格上通过的波长个数，36 点对应端点相距 35 nm，未检验相邻点之间和统计窗口外的情况。三档网格全部归档后运行 `python compare.py --export`，离线复核用 `python compare.py`。

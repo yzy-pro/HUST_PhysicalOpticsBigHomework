@@ -22,6 +22,45 @@ from optimize import (
 
 
 class JointStudy(unittest.TestCase):
+    def test_intersection_and_coverage(self):
+        from itertools import product
+
+        from checks import POLS
+        from compare import check_set, differences, intervals, windows
+
+        self.assertEqual(intervals([]), "none")
+        self.assertEqual(
+            intervals([1555, 1551, 1552, 1554, 1552, 1557]), "1551-1552,1554-1555,1557"
+        )
+        designs, cases, grids = ["P", "Q"], ["N", "V", "X"], [15, 12, 10]
+        data = pd.DataFrame(
+            product(designs, cases, grids, POLS, BAND),
+            columns=["design", "case", "xy", "pol", "lambda_nm"],
+        )
+        data = data.assign(er_db=32.0, il_db=0.4, pce=0.999, target=0.91)
+        for bad in (data.iloc[1:], pd.concat([data, data.iloc[[0]]])):
+            with self.assertRaises(ValueError):
+                check_set(bad, designs, cases, grids)
+        # A single TM point at exactly 20 dB breaks the shared range.
+        data.loc[
+            (data.design == "P")
+            & (data.case == "X")
+            & (data.xy == 12)
+            & (data.pol == "TM")
+            & (data.lambda_nm == 1550),
+            "er_db",
+        ] = 20
+        stats = windows(check_set(data, designs, cases, grids))
+        row = stats.query("design=='P' and xy=='all' and cases=='NVX'").iloc[0]
+        self.assertEqual(row.basic_samples_nm, "1530-1549,1551-1565")
+        self.assertEqual(row.basic_nm_count, 35)
+        self.assertEqual(row.points, 648)
+        pairs = differences(data, ["case", "xy"], "design", "P", "Q")
+        r = pairs.query("case=='X' and xy==12 and metric=='er_db'").iloc[0]
+        self.assertEqual(
+            (r.min_a_minus_b, r.a_smaller, r.peak_pol, r.peak_wl), (-12, 1, "TM", 1550)
+        )
+
     def test_graded_search(self):
         from graded_search import BASE, CODES, PROFILES, decode, encode, merit
 
