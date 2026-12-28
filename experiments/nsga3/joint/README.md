@@ -181,3 +181,21 @@ I 的[标称与 X 逐点功率](il_control_band.csv)、[实际配置](il_control
 python tolerance.py P Q E B R S135 --mesh 4
 python tolerance.py P Q E --mesh 2
 ```
+
+## P、Q 的三维验证
+
+### 15 nm 横向网格
+
+[逐点功率](finalists_d15_band.csv) · [12 个工程配置](finalists_d15_runs.json) · [工况极值](finalists_d15_summary.csv)
+
+| 方案 | N 最低 ER / dB | V 最低 ER / dB | X 最低 ER / dB | 标称最大 IL / dB | 三工况最大 IL / dB | 最低目标模占比 | 基本 / 严格通过点（共 216） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| P | 29.706 | 20.967 | 20.143 | 0.2506 | 0.2579 | 93.768% | 216 / 71 |
+| Q | 30.316 | 19.915 | 18.803 | 0.2035 | 0.2085 | 94.351% | 142 / 72 |
+
+P 的 X 工况最低 ER 只比门槛高 0.143 dB，发生在 1565 nm 的 TM 输入。标称时同一波长、同一输入是 P 唯一未过严格条件的点。Q 在 V、X 两组分别有 70、0 个点达到基本条件。两种结构在 V、X 共 144 个配对点中，P 每点 ER 都高于 Q，但 IL 也都更大，目标模相对入射功率低 0.455 至 0.965 个百分点。两者均未达到标称 IL ≤ 0.20 dB 的设计目标。单档网格不能确认 P 稳定达标。
+
+```powershell
+python archive.py finalists_d15 --from-runs P:V:15 Q:V:15 P:X:15 Q:X:15 P:N:15 Q:N:15
+python archive.py finalists_d15
+```

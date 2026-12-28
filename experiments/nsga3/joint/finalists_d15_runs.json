@@ -1,0 +1,746 @@
+[
+  {
+    "spec": {
+      "design": "P",
+      "case": "V",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 532.477163
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "V",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 513.996647
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "V",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 606.212158
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "V",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 647.930101
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "X",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 547.513544
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "X",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 471.526536
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "X",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 540.572601
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "X",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 559.439381
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "N",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 471.725467
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "N",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000155,
+    "out_offset": 899.9999999998818,
+    "elapsed_s": 443.478662
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "N",
+      "xy": 15,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 554.979669
+  },
+  {
+    "spec": {
+      "design": "Q",
+      "case": "N",
+      "xy": 15,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          150,
+          115,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1860
+        ],
+        "height": 180,
+        "core": 9680,
+        "left": 225,
+        "right": 165
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 62,
+    "min_dx": 14.999999999999716,
+    "y_cells": 62,
+    "min_dy": 14.999999999999659,
+    "z_cells": 990,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.2732925824820995e-10,
+    "in_offset": 900.0000000000146,
+    "out_offset": 899.9999999998654,
+    "elapsed_s": 552.880756
+  }
+]
