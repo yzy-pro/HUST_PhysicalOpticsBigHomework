@@ -261,3 +261,19 @@ H 在两个网格都把 X 的最低 ER 提高约 0.2 dB，也把 V 的最低 ER 
 python length_scan.py --from-cache
 python length_scan.py
 ```
+
+### 12 nm 横向网格
+
+[逐点功率](finalists_d12_band.csv) · [12 个工程配置](finalists_d12_runs.json) · [工况极值](finalists_d12_summary.csv)
+
+| 方案 | N 最低 ER / dB | V 最低 ER / dB | X 最低 ER / dB | 标称最大 IL / dB | 三工况最大 IL / dB | 最低目标模占比 | 基本 / 严格通过点（共 216） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| P | 29.487 | 20.750 | 19.965 | 0.2499 | 0.2568 | 93.752% | 215 / 70 |
+| Q | 31.913 | 19.563 | 19.076 | 0.2029 | 0.2076 | 94.439% | 147 / 72 |
+
+P 唯一未过基本条件的点为 X、1565 nm、TM，较 15 nm 网格同点低 0.178 dB。Q 在 V、X 两组分别有 62、13 个点达到基本条件。两结构在 V、X 均无严格通过点。
+
+```powershell
+python archive.py finalists_d12 --from-runs P:V:12 Q:V:12 P:X:12 Q:X:12 P:N:12 Q:N:12
+python archive.py finalists_d12
+```
