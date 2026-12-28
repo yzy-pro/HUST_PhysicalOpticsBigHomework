@@ -1,7 +1,7 @@
 """Fabrication assumptions and exact mirrored z extents for the joint study."""
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import pandas as pd
@@ -171,6 +171,9 @@ class Graded(Device):
 
 
 def device(key):
+    if key == "H":
+        p = device("P")
+        return replace(p, steps=(*p.steps[:2], 900))
     if key in ("B", "R"):
         d = json.loads((BASE / f"{key}.json").read_text())
         return Device(

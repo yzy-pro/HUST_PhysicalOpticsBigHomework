@@ -37,12 +37,14 @@ def filename(names, step, pt):
     )
 
 
-def calculate(names, step):
+def calculate(names, step, library_names=None):
     designs = {k: device(k) for k in names}
-    stairs = sorted({s for d in designs.values() for s in d.stairs})
-    cores = sorted({(d.left, d.right) for d in designs.values()})
+    library_names = library_names or names
+    library = [device(k) for k in library_names]
+    stairs = sorted({s for d in library for s in d.stairs})
+    cores = sorted({(d.left, d.right) for d in library})
     points = [(*point, w) for point in conditions(step) for w in WAVES]
-    jobs = [(filename(names, step, pt), pt) for pt in points]
+    jobs = [(filename(library_names, step, pt), pt) for pt in points]
     generate(jobs, stairs, cores, step)
     data = []
     for path, pt in jobs:
@@ -128,11 +130,13 @@ def read_sweep(names, step):
     return data, result
 
 
-def read_study(include_graded):
+def read_study(include_graded, include_h=False):
     """Combine separately solved sweeps. Recheck the five common locations."""
     frames = []
     for step, names in [(4, ["P", "Q", "E", "B", "R", "S135"]), (2, ["P", "Q", "E"])]:
         frames.append(read_sweep(names, step)[1])
+        if include_h:
+            frames.append(read_sweep(["H"], step)[1])
         if include_graded:
             frames.append(read_sweep(["G"], step)[1])
     d = pd.concat(frames, ignore_index=True)
@@ -142,7 +146,10 @@ def read_study(include_graded):
         .astype(dict.fromkeys(keys[1:], float))
         .merge(d.loc[d.mesh == 2], on=keys, validate="1:1", suffixes=("_4", "_2"))
     )
-    require(len(shared) == 5 * (3 + int(include_graded)), "missing crossover points")
+    require(
+        len(shared) == 5 * (3 + int(include_graded) + int(include_h)),
+        "missing crossover points",
+    )
     d["all_basic"] = d.basic == d.points
     d["all_strict"] = d.strict == d.points
     return d

@@ -19,6 +19,11 @@ def matched(band):
     primary = pd.read_csv(HERE / "mode_band.csv")
     # Select an exact geometry, not just the member ranked first in a search arm.
     names = set(band.design) - set(primary.design)
+    if "H" in names:
+        from tolerance import read_sweep
+
+        data, _ = read_sweep(["H"], 4)
+        primary = pd.concat([primary, data.drop(columns="mesh")])
     if names & {"P", "Q"}:
         cfg = json.loads((HERE / "narrow_choices.json").read_text())
         pts = pd.read_csv(HERE / "narrow_mode_band.csv")
@@ -181,7 +186,7 @@ def windows(subset):
 
 def results(band, designs, grids):
     subset = check_set(band, designs, ["N", "V", "X"], grids)
-    pairs = [("P", "Q")] + ([("G", "P")] if "G" in designs else [])
+    pairs = [("P", "Q")] + [(key, "P") for key in ("H", "G") if key in designs]
     return {
         "matched": matched(band),
         "mesh_deltas": pd.concat(
@@ -201,7 +206,7 @@ def results(band, designs, grids):
 
 def main(export):
     band, summary = combined()
-    designs = ["P", "Q"] + (["G"] if "G" in set(band.design) else [])
+    designs = ["P", "Q"] + [key for key in ("H", "G") if key in set(band.design)]
     tables = results(band, designs, [15, 12, 10])
     for label, df in tables.items():
         dest = HERE / f"{label}.csv"
