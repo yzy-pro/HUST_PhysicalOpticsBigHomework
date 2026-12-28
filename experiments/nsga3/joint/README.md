@@ -1,5 +1,7 @@
 # 联合加工误差下的偏振转换
 
+[2026-12-28 停机记录与换机步骤](#停机记录与换机步骤) · [P、Q 固定尺寸](selected.json) · [G 固定尺寸](graded_selected.json)
+
 ## 两个单台阶的标称复核
 
 在原有 15 × 15 × 30 nm 局部网格上限下补算 S130，回读并对照 S135。右上角的过渡段在两端各长 1.5 μm，端口仍为四根 180 × 180 nm 硅线，双槽 50 nm。每个结构以 TE、TM 分别入射，1530–1565 nm 每 5 nm 取样，使用固定 1550 nm 端口模场。
@@ -317,9 +319,22 @@ G 每侧三级长度为 700/500/1500 nm，中央段 9360 nm，总长 14.76 μm�
 
 ![两条误差路径的最低消光比与两组网格上的最差值](tolerance.png)
 
-## 2026-12-28 换机前的 10 nm 进度
+## 停机记录与换机步骤
 
-北京时间 18:15，P、Q 完成 34/36 个 FDTD 工程。P 三档各 6 个工程齐备，Q 完成 16/18。10 nm 档已核验五组完整的 TE、TM 工程，共 360 个带内采样点。Q 的 10 nm 标称 TE 正在计算（18:15:20 采样时进度 32.7722%），标称 TM 尚未开始。两个未完成的工程均不计入结果。
+**2026-12-28 18:16（北京时间）已按要求停止本机 FDTD。** 求解器、CAD 和本次队列均已退出。最后一项 `Q_N_d10_TE` 于 17:57:28 启动，18:15:50 最后一次写入进度 **33.8018%**，18:16:19 队列退出。日志没有成功结束标志，也没有导出的光谱和完成记录。换机后须从头计算该项，再算未启动的 `Q_N_d10_TM`。两项均未计入统计。
+
+每个工程对应一个设计、一个工况、一档网格和一种输入。P、Q 的 34 个完整工程已归档到 `9c3650a`，合计 1,224 个带内采样点。停机后逐一核对本机工程文件、成功日志、配置、逐点功率和归档汇总，三批结果一致。
+
+| 横向网格上限 | P 已完成 | Q 已完成 | 已归档的带内采样点 | 缺项 |
+|---|---:|---:|---:|---|
+| [15 nm](finalists_d15_summary.csv) | 6/6 | 6/6 | 432 | 无 |
+| [12 nm](finalists_d12_summary.csv) | 6/6 | 6/6 | 432 | 无 |
+| [10 nm](finalists_d10_partial_summary.csv) | 6/6 | 4/6 | 360 | Q 标称 N 的 TE、TM |
+| 合计 | 18/18 | 16/18 | 1,224 | 2 个工程 |
+
+H、G 各完成 MODE 分析和三维布局预检，三维传播各剩 18 个工程。计入这两种设计后，P、Q、H、G 四组共剩 **38 个工程**。早先 E、T、I 的 18 个对照工程单独统计。
+
+### 10 nm 已完成的五组双输入结果
 
 [10 nm 逐点功率](finalists_d10_partial_band.csv) · [10 个已完成工程的配置](finalists_d10_partial_runs.json) · [五组极值](finalists_d10_partial_summary.csv)
 
@@ -333,9 +348,10 @@ G 每侧三级长度为 700/500/1500 nm，中央段 9360 nm，总长 14.76 μm�
 
 P 的最低 ER 在 V 随 15 → 12 → 10 nm 从 20.967 降到 20.750、20.243 dB，X 则为 20.143、19.965、21.298 dB。P 在 10 nm 下基本条件通过 216/216 点，但 12 nm 有一个失效点。三档同时通过基本条件的采样波长为 1530–1564 nm，未证明网格收敛或联合误差下达到严格目标。Q 在 10 nm 的 V 工况中，TE 在 1530–1545 nm、TM 在 1530–1539 nm 失效。
 
-```powershell
-python archive.py finalists_d10_partial --from-runs P:V:10 Q:V:10 P:X:10 Q:X:10 P:N:10
-python archive.py finalists_d10_partial
-```
+在原机保留完整工程的情况下，可用 `python archive.py finalists_d10_partial --from-runs P:V:10 Q:V:10 P:X:10 Q:X:10 P:N:10` 重建该批。换机只需用 `python archive.py finalists_d10_partial` 离线核验。
 
-换机后先补 `python propagate.py Q:N:10`，再用独立的 `python archive.py finalists_d10_qn --from-runs Q:N:10`，避免与已入库的五组重复。H、G 仅完成 MODE 与三维布局预检，三维传播各剩 18 个工程。
+### 换机续算
+
+Git 内有固定几何、逐点功率、工程元数据和汇总。原始 `.fsp`、日志及请求文件留在原机的 `experiments/nsga3/runs/joint/`。新克隆没有这些本地工程，`propagate.py` 只复用本地结果，直接照前面的整批复算命令会重跑已完成的项目。
+
+换机后在本目录先补 `python propagate.py Q:N:10`，再用独立的 `python archive.py finalists_d10_qn --from-runs Q:N:10`，避免与已入库的五组重复。用 `python archive.py` 检查所有批次，再运行 `python compare.py --export` 和 `python compare.py` 生成并核对 P、Q 三档比较。
