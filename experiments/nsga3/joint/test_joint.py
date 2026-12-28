@@ -22,6 +22,20 @@ from optimize import (
 
 
 class JointStudy(unittest.TestCase):
+    def test_graded_search(self):
+        from graded_search import BASE, CODES, PROFILES, decode, encode, merit
+
+        self.assertEqual(len(set(PROFILES)), 6624)
+        self.assertEqual(decode(encode(BASE)), BASE)
+        for i in range(0, len(CODES), 29):
+            x = np.array([*CODES[i], 20, 40, 70, 448])
+            np.testing.assert_array_equal(encode(decode(x)), x)
+        sample = np.array(
+            [[21, 0.26, 0.93, 29, 0.25, 0.94], [20.4, 0.2, 0.94, 31, 0.19, 0.95]]
+        )
+        self.assertEqual(merit(sample, False).argmax(), 0)
+        self.assertEqual(merit(sample, True).argmax(), 1)
+
     def test_graded_cross_sections(self):
         from dataclasses import replace
 

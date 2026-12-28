@@ -75,6 +75,7 @@ def solve(app, point, stairs, cores, step=4):
     ids = [np.argmax(te), np.argmin(te)]
     ns = [n[ids]]
     fields = [[ports[i] for i in ids]]
+    graded = any(len(s) == 4 for s in stairs)
     for v, step_type in [(s, True) for s in stairs] + [(c, False) for c in cores]:
         app.switchtolayout()
         if step_type:
@@ -92,7 +93,7 @@ def solve(app, point, stairs, cores, step=4):
         else:
             left, right = v
             app.setnamed("wire4", "enabled", 0)
-        if not step_type or len(v) == 4:
+        if not step_type or graded:
             app.setnamed("wire1", "x min", -(gx / 2 + left) * NM)
             app.setnamed("wire3", "x max", (gx / 2 + right) * NM)
             for i, width in [(1, left), (3, right)]:
