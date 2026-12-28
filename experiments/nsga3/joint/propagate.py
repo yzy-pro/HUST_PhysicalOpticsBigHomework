@@ -1,4 +1,4 @@
-"""Run or resume the independent 3D CPU checks. No solver is needed for archive checks."""
+"""Run or resume the independent 3D CPU or GPU checks. No solver is needed for archive checks."""
 
 import argparse
 import json
@@ -37,11 +37,15 @@ SETTINGS = {
 }
 
 
+def grid_span(error):
+    return 600 if error[1] >= 70 else GRID
+
+
 def configure(app, design, error, pol, xy):
     app.newproject()
     fd.build(app, pol, design.length, xy, DZ, False)
     for axis in "xy":
-        app.setnamed("core_grid", axis + " span", GRID * NM)
+        app.setnamed("core_grid", axis + " span", grid_span(error) * NM)
     # Leave the original broadband pulse and single mode expansion basis in place.
     app.setglobalmonitor("use source limits", False)
     app.setglobalmonitor("minimum wavelength", float(SPECTRUM[0]) * NM)
@@ -58,6 +62,8 @@ def configure(app, design, error, pol, xy):
 
 
 def check_layout(app, design, error, pol, xy):
+    for axis in "xy":
+        np.testing.assert_allclose(app.getnamed("core_grid",axis+" span")/NM,grid_span(error))
     for name, bounds in design.boxes(error).items():
         actual = [
             app.getnamed(name, f"{axis} {face}") / NM
@@ -120,14 +126,19 @@ def mesh(app, design):
 def job(key, case, xy, pol):
     require(pol in POLS and xy in (15, 12, 10) and case in ERRORS, "job argument")
     d = device(key)
+    error = ERRORS[case]
+    if key == "W":
+        h, gx, gy = error
+        error = (h, gx+30, gy+30)
+        require(min(d.widths)>=90 and min(error[1:])>=80, "wide gap rule")
     return {
         "design": key,
         "case": case,
         "xy": xy,
         "pol": pol,
         "geometry": d.as_json(),
-        "error": list(ERRORS[case]),
-        "settings": SETTINGS,
+        "error": list(error),
+        "settings": dict(SETTINGS, grid=grid_span(error)),
     }
 
 
@@ -151,7 +162,7 @@ def check_metadata(meta, spec):
     )
 
 
-def run(app, spec, dry, engine):
+def run(app, spec, dry, engine, gpu=False):
     name = label(spec)
     d = device(spec["design"])
     args = (d, tuple(spec["error"]), spec["pol"], spec["xy"])
@@ -165,7 +176,9 @@ def run(app, spec, dry, engine):
         print("layout verified", name, flush=True)
         return
     if done.exists():
-        check_metadata(json.loads(done.read_text()), spec)
+        meta = json.loads(done.read_text())
+        check_metadata(meta, spec)
+        require(meta.get("backend", "CPU") == ("GPU" if gpu else "CPU"), "backend mismatch")
         verify(pd.read_csv(OUTPUT / (name + ".csv")), SPECTRUM)
         print("verified existing", name, flush=True)
         return
@@ -185,7 +198,7 @@ def run(app, spec, dry, engine):
         configure(app, *args)
         app.save(str(fsp))
         subprocess.run(
-            [str(engine), "-t", "4", str(fsp)],
+            [str(engine), *(["-gpu"] if gpu else ["-t", "4"]), str(fsp)],
             cwd=OUTPUT,
             creationflags=subprocess.CREATE_NO_WINDOW,
             timeout=10800,
@@ -194,8 +207,12 @@ def run(app, spec, dry, engine):
     app.load(str(fsp))
     check_layout(app, *args)
     require(b"Simulation completed successfully" in log.read_bytes(), "incomplete job")
+    require((b"Detected GPU" in log.read_bytes()) == gpu, "solver backend mismatch")
     status = int(app.getresult("FDTD", "status"))
     meta = dict(spec=spec, version=app.version(), status=status, **mesh(app, d))
+    if gpu:
+        require(b"NVIDIA GeForce RTX 4060" in log.read_bytes(), "GPU not verified")
+        meta["backend"] = "GPU"
     check_metadata(meta, spec)
     fd.OUT = OUTPUT
     fd.export_plane(app, spec["pol"], "outplane", name, status)
@@ -224,6 +241,7 @@ def main(argv=None):
         "--dry", action="store_true", help="create and check layouts in CAD only"
     )
     parser.add_argument("cases", nargs="+", metavar="KEY:CASE:XY[:POL]")
+    parser.add_argument("--gpu", action="store_true")
     opts = parser.parse_args(argv)
     requests = list(jobs(opts.cases))
     api = opts.api.resolve()
@@ -235,7 +253,7 @@ def main(argv=None):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with start("FDTD", api) as a:
         for request in requests:
-            run(a, request, opts.dry, engine)
+            run(a, request, opts.dry, engine, **({"gpu": True} if opts.gpu else {}))
 
 
 if __name__ == "__main__":

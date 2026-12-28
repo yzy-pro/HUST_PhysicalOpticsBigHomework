@@ -23,6 +23,8 @@ def export(requests):
         check_metadata(meta, spec)
         require((OUTPUT / (name + ".fsp")).stat().st_size > 1e6, "missing FSP")
         log = (OUTPUT / (name + "_p0.log")).read_bytes()
+        if meta.get("backend")=="GPU":
+            require(b"NVIDIA GeForce RTX 4060" in log, "GPU trace absent")
         require(b"Simulation completed successfully" in log, "solver failed")
         record = re.search(
             rb"Overall wall time measurements in seconds:\s*([\d.]+)", log
@@ -41,6 +43,7 @@ def audit(data, metadata):
     index = {}
     for rec in metadata:
         spec = rec["spec"]
+        require(rec.get("backend","CPU") in ("CPU","GPU"),"unexpected solver backend")
         key = tuple(spec[k] for k in KEY_POL)
         require(key not in index, f"duplicate {key}")
         check_metadata(rec, job(*key))
@@ -98,7 +101,12 @@ def table(name, requests=None):
 def combined():
     names = sorted(p.name.removesuffix("_runs.json") for p in HERE.glob("*_runs.json"))
     require(names, "no FDTD archive")
-    groups = [table(k) for k in names]
+    # Independent GPU replay of P10 is audited but not counted twice.
+    groups = []
+    for name in names:
+        group = table(name)
+        if name != "p_gpu_fine":
+            groups.append(group)
     d = pd.concat([z[0] for z in groups], ignore_index=True)
     s = pd.concat([z[1] for z in groups], ignore_index=True)
     require(not s.duplicated(KEY).any(), "overlapping batches")

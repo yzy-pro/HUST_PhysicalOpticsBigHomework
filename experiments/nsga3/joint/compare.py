@@ -39,8 +39,9 @@ def matched(band):
         choices, graded = check_archive()
         require(choices["G"] == device("G"), "graded selection changed")
         primary = pd.concat([primary, graded[graded.design == "G"]])
+    # W has different ports and error coordinates. Its separate study uses process_report.py.
     runs = band[
-        band.case.isin(["N", "X", "V"]) & band.lambda_nm.isin([1530, 1550, 1565])
+        (band.design != "W") & band.case.isin(["N", "X", "V"]) & band.lambda_nm.isin([1530, 1550, 1565])
     ].copy()
     runs[["dh", "gx", "gy"]] = [ERRORS[k] for k in runs.case]
     matches = runs.merge(

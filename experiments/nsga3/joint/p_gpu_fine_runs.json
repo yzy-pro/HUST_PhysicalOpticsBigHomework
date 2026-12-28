@@ -1,0 +1,380 @@
+[
+  {
+    "spec": {
+      "design": "P",
+      "case": "N",
+      "xy": 10,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 72.840444
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "N",
+      "xy": 10,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        0,
+        50,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 74.154304
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "V",
+      "xy": 10,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 72.296234
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "V",
+      "xy": 10,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        -2,
+        50,
+        52
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 71.372087
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "X",
+      "xy": 10,
+      "pol": "TE",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 75.834219
+  },
+  {
+    "spec": {
+      "design": "P",
+      "case": "X",
+      "xy": 10,
+      "pol": "TM",
+      "geometry": {
+        "widths": [
+          145,
+          110,
+          80
+        ],
+        "steps": [
+          400,
+          400,
+          1000
+        ],
+        "height": 180,
+        "core": 9400,
+        "left": 240,
+        "right": 145
+      },
+      "error": [
+        2,
+        52,
+        50
+      ],
+      "settings": {
+        "grid": 540,
+        "dz": 20,
+        "source_nm": [
+          1400,
+          1700
+        ],
+        "monitor_nm": [
+          1525,
+          1575,
+          1
+        ],
+        "port_basis_nm": 1550,
+        "ref_nm": 900,
+        "source_offset_nm": 1650,
+        "stop_fs": 650,
+        "shutoff": 1e-06,
+        "silicon": 3.476,
+        "silica": 1.444,
+        "boundary": "PML"
+      }
+    },
+    "version": "8.33.3999",
+    "status": 2,
+    "x_cells": 82,
+    "min_dx": 9.99999999999983,
+    "y_cells": 82,
+    "min_dy": 9.999999999999716,
+    "z_cells": 890,
+    "min_dz": 19.99999999999818,
+    "edge_error_nm": 1.0913936421275139e-10,
+    "in_offset": 900.0000000000164,
+    "out_offset": 899.9999999998827,
+    "backend": "GPU",
+    "elapsed_s": 71.943554
+  }
+]

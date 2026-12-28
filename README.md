@@ -1,5 +1,7 @@
 # 集成偏振旋转器｜双模干涉、截面复现与三维传播
 
+[固定高度三级工艺筛查](experiments/nsga3/joint/process.md) · [三维结果](experiments/nsga3/joint/process_fdtd.csv) · [版图检查](experiments/nsga3/joint/mask_check.csv)。新增 H 三档网格、P 细网格和 W 宽槽三维验证。P、H 的 50 nm 横向槽未通过所选间距初筛，W 的 80 nm 双槽未满足光学要求。报告第 3.10 节及答辩第 13、14 页给出工艺限制。当前没有获准流片的设计。
+
 [LaTeX 报告（个人信息待填）](report/main.pdf) · [Beamer 答辩放映版](slides/defense.pdf) · [主文件](report/main.tex) · [仿真配置](configs/wang2015.toml)。已完成双模理论、自编 Yee 与 MODE 截面对照、高度投影扫描、三维 FDTD 双输入试算、候选长度复核与数值敏感性检查。已在 15 / 12 nm 两档横向网格上分别对照突变与单台阶两种结构，台阶方案均通过 C 波段八点双输入插损检查，另完成 49 组尺寸联合偏差的双模分析；未证明全带达标或网格收敛。
 
 参考：[论文逐页笔记与复现计划](references/Wang2015.md) · [理论与文献索引](references/README.md) · [基准配置](configs/wang2015.toml)。文献基准均来自 Wang、Xiao 和 Sun，*Applied Optics* 54, 3805–3810 (2015)，DOI `10.1364/AO.54.003805`。本页的扫描点来自本地求解，未把读图值当作自算数据。
@@ -225,9 +227,9 @@ git archive --format=zip -o results/rotator-source.zip HEAD src configs requirem
 
 ## 7. LaTeX Beamer 答辩
 
-[放映 PDF](slides/defense.pdf) · [正片源稿](slides/defense.tex) · [备用页源稿](slides/backup.tex) · [逐页讲稿与 14 个追问](slides/defense-notes.md)。
+[放映 PDF](slides/defense.pdf) · [正片源稿](slides/defense.tex) · [备用页源稿](slides/backup.tex) · [三级与工艺问答](slides/process.tex) · [逐页讲稿与 14 个追问](slides/defense-notes.md)。
 
-- 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–12 页，答完点击“返回结论”。时间为排练目标。在 `defense.tex` 的 `\author{汇报人：待填写}` 中填入 1–2 位主讲人，重新编译后进行计时排练。
+- 16:9 放映，第 1–8 页为 5 分钟汇报，讲完停在第 8 页。点击结论页下方的主题可进入第 9–14 页，答完点击“返回结论”。时间为排练目标。在 `defense.tex` 的 `\author{汇报人：待填写}` 中填入 1–2 位主讲人，重新编译后进行计时排练。
 - 在 `slides/` 编译，直接引用 `../report/figures/` 的 PDF 图件，不依赖本地仿真结果或 PowerPoint。使用 TeX Live 2026 和微软雅黑。没有微软雅黑时源稿改用 Fandol 黑体，字宽可能不同，需复查分页及换行。
 - 直接使用 `slides/defense.pdf` 作为答辩 PPT，无需转换为 PowerPoint 文件。
 

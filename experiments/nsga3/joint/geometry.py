@@ -171,6 +171,10 @@ class Graded(Device):
 
 
 def device(key):
+    if key in ("W","HG","J","H0"):
+        filename = "wide_selected.json" if key == "W" else "mix_selected.json"
+        cfg = json.loads((HERE / filename).read_text())[key]
+        return Graded(**{k: tuple(v) if isinstance(v, list) else v for k, v in cfg.items()})
     if key == "H":
         p = device("P")
         return replace(p, steps=(*p.steps[:2], 900))

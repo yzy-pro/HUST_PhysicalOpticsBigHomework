@@ -1,0 +1,29 @@
+% !TEX root = defense.tex
+\credit{本组 FDTD，双偏振、每工况 36 个波长。P 的 15 和 12 nm 档使用 CPU，其余使用 GPU。}
+\begin{frame}[t,label=process]{固定高度的三级过渡能承受联合加工偏差吗？}
+\lead{P 和 H 的第三级分别长 1.0 和 0.9 μm。膜厚和相应槽宽各偏移 2 nm。}
+\vfill
+\exhibit[width=.96\linewidth]{process-grid}
+\vfill
+{\small 在 10 nm 网格上，P 通过全部 216 点，H 通过 214 点。P 在 12 nm 网格仍有一点低于门槛。\par}
+\end{frame}
+
+\credit{平面尺寸参考 Applied Nanotools NanoSOI 全刻蚀公开规则。周围占空比须不高于 50\%，双层结构需定制。}
+\begin{frame}[t,label=mask]{把双槽放宽到 80 nm，能直接加工吗？}
+\lead{公开工艺示例的线宽与间距下限分别为 60、70 nm。这里只借用两个平面数值初筛。}
+\vfill
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.60\textwidth}
+\exhibit[width=\linewidth]{process-ports}
+\end{column}
+\begin{column}{.37\textwidth}
+\topic{间距余量只有 10 nm}
+{\small 侧壁从竖直方向向外倾斜 $2^\circ$，W 的底部间距约为 \key{67.4 nm}。\par}
+\vspace{3mm}
+\topic{端口也受套刻影响}
+{\small H 的上层横移 5 nm 后，两模式在 1550 nm 的 TE 分量约为 52\% 和 48\%，原偏振标签失效。\par}
+\end{column}
+\end{columns}
+\vfill
+{\small W 标称最低消光比仅 16.87 dB。公开平台为单层 220 nm 硅，本设计需定制双层工艺。\par}
+\end{frame}
